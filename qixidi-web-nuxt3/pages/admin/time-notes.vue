@@ -236,16 +236,14 @@ onMounted(() => fetchList())
   overflow: hidden;
 }
 
-/* 顶部操作区 */
+/* 顶部操作区：透明工具栏，底部 hairline 与列表分区 */
 .header-section {
   flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .search-bar {
@@ -270,16 +268,12 @@ onMounted(() => fetchList())
   color: var(--color-ink-muted);
 }
 
-/* 列表区域 */
+/* 列表区域：透明（白纸上不出面板底，条目靠 hairline 分行） */
 .list-section {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: var(--space-5);
-  box-shadow: var(--shadow-sm);
 }
 
 .loading-state,

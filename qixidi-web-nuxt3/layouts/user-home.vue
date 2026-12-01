@@ -327,7 +327,8 @@ const handlePrivateMsg = async () => {
   height: 100%;
 }
 
-/* 左列整列一张纸：头部与内容连续展开，层次靠排版不走卡片 */
+/* 左列整列一张纸：头部与内容连续展开，不铺纸片、不画外框、不出投影——
+   白页上的外框只是一圈盒子线；层次靠 hairline（头部 / 菜单 / 列表）与右侧分栏竖线 */
 .user-home-left {
   flex: 1;
   min-width: 0;
@@ -335,14 +336,14 @@ const handlePrivateMsg = async () => {
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  background: var(--color-paper);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
 }
 
+/* 右侧统计列：以一条竖 hairline 与内容分栏（纸上的排版线）；内容宽 260 = 总宽 281 - 分栏内边距 20 - 线 1 */
 .user-home-right {
-  width: 260px;
+  width: 281px;
   flex-shrink: 0;
+  padding-left: 20px;
+  border-left: 1px solid var(--color-border-light);
 }
 
 /* ======== 用户头部 + 菜单（融入纸面） ======== */
@@ -542,12 +543,8 @@ const handlePrivateMsg = async () => {
   padding-right: 4px;
 }
 
-/* ======== 右侧统计（轻纸片：hairline 出形，不出阴影） ======== */
+/* ======== 右侧统计（透明分区：不出卡片，标题下 hairline 收口） ======== */
 .stats-card {
-  background: var(--color-paper);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-lg);
-  padding: 18px;
   position: sticky;
   top: 16px;
 }
@@ -556,13 +553,16 @@ const handlePrivateMsg = async () => {
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-ink-light);
-  margin: 0 0 14px;
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
+  padding-top: 6px;
 }
 
 .profile-stat {

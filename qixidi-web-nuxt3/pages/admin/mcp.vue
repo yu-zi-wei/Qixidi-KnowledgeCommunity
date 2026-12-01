@@ -571,12 +571,9 @@ onMounted(() => {
   height: 100%;
 }
 
+/* 两块 tabs 外壳：透明（白纸上不出面板底/边框/投影），分区线由 Naive tab 导航自带 */
 .mcp-tabs {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4) var(--space-5);
-  box-shadow: var(--shadow-sm);
+  padding: 0;
 }
 
 /* 管理区/文档区 5:5 分配页面高度，各自 pane 内部滚动 */
@@ -608,8 +605,7 @@ onMounted(() => {
   overflow-y: auto;
 }
 
-/* section 只是语义容器：外层 tabs 卡已是壳（背景+边框），内层不再叠卡片样式，
-   避免双重 padding 和"包裹"边框 */
+/* section 只是语义容器：外层 tabs 不再出壳（透明），内层内容直接落在白纸上 */
 
 .mcp-section-header {
   display: flex;
@@ -663,13 +659,14 @@ onMounted(() => {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   color: var(--color-ink);
-  background: var(--color-surface-dim);
-  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border: none;
   border-radius: var(--radius-sm);
   padding: var(--space-1) var(--space-2);
   overflow-wrap: anywhere;
 }
 
+/* 提示条：浅灰底块（白纸上比页深一档出形），不出边框 */
 .mcp-notice {
   display: flex;
   align-items: flex-start;
@@ -677,8 +674,8 @@ onMounted(() => {
   margin-top: var(--space-4);
   padding: var(--space-3);
   border-radius: var(--radius-md);
-  background: var(--color-surface-warm);
-  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border: none;
   font-size: var(--text-sm);
   color: var(--color-ink-light);
   line-height: var(--leading-normal);
@@ -703,8 +700,9 @@ onMounted(() => {
   gap: var(--space-3);
 }
 
+/* 配置片段：代码块容器，浅灰底（无框无投影） */
 .mcp-snippet {
-  border: 1px solid var(--color-border);
+  background: var(--color-surface);
   border-radius: var(--radius-md);
   overflow: hidden;
 }
@@ -738,12 +736,12 @@ onMounted(() => {
   word-break: break-all;
 }
 
-/* ---- key / skill 列表 ---- */
+/* ---- key / skill 列表：不出卡片，透明行 + hairline 分行 ---- */
 .mcp-key-list,
 .mcp-skill-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 0;
 }
 
 .mcp-key-item,
@@ -753,8 +751,12 @@ onMounted(() => {
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  transition: background-color var(--transition-base);
+}
+
+.mcp-key-item + .mcp-key-item,
+.mcp-skill-item + .mcp-skill-item {
+  border-top: 1px solid var(--color-border-light);
 }
 
 .mcp-key-main,
@@ -803,17 +805,19 @@ onMounted(() => {
   -webkit-box-orient: vertical;
 }
 
-/* ---- 工具清单 ---- */
+/* ---- 工具清单：不出卡片，透明行 + hairline 分行 ---- */
 .mcp-tool-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 0;
 }
 
 .mcp-tool-item {
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+}
+
+.mcp-tool-item + .mcp-tool-item {
+  border-top: 1px solid var(--color-border-light);
 }
 
 .mcp-tool-name {
@@ -858,8 +862,8 @@ onMounted(() => {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   color: var(--color-ink);
-  background: var(--color-surface-dim);
-  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border: none;
   border-radius: var(--radius-sm);
   padding: var(--space-2) var(--space-3);
   overflow-wrap: anywhere;

@@ -15,6 +15,7 @@ definePageMeta({ layout: 'admin', middleware: 'creator' })
 </script>
 
 <style scoped>
+/* 占位页：直接落在白纸上（不铺面板底） */
 .admin-placeholder {
   height: 100%;
   display: flex;
@@ -22,9 +23,6 @@ definePageMeta({ layout: 'admin', middleware: 'creator' })
   align-items: center;
   justify-content: center;
   gap: var(--space-4);
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
 }
 
 .placeholder-icon {
@@ -32,6 +30,7 @@ definePageMeta({ layout: 'admin', middleware: 'creator' })
 }
 
 .placeholder-title {
+  font-family: var(--font-display);
   font-size: var(--text-xl);
   font-weight: 600;
   color: var(--color-ink);

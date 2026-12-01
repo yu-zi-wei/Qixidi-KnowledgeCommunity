@@ -198,16 +198,23 @@ onMounted(() => {
   scrollbar-width: none;
   -ms-overflow-style: none;
   background: transparent;
-  transition: background-color 0.3s ease;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .tool-tab-bar::-webkit-scrollbar {
   display: none;
 }
 
-/* 吸顶 - 纸色+底部细线（与 ContentTabBar 一致，无磨玻璃无阴影） */
+/* 吸顶贴合态：层级在导航之下——浅灰底条藏到导航圆角背后（与 ContentTabBar 同款，tuck 延伸见 main.css），
+   导航的吸顶影落在本条顶部形成前后层次；本条只出底部投影与下沿圆角，不出边线 */
 .tool-tab-bar.is-sticky {
-  background: var(--color-page-bg);
+  background: var(--color-surface);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  box-shadow: var(--shadow-nav-bar-tuck), var(--shadow-nav-bar-sticky);
+}
+
+/* 深色底上投影弱，保留底部细线出形 */
+:root.dark .tool-tab-bar.is-sticky {
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -327,7 +334,18 @@ onMounted(() => {
     flex-wrap: wrap;
     padding: 10px 16px;
     margin-bottom: 0;
-    background: var(--color-page-bg);
+    /* 始终 fixed、始终贴在通栏导航下方：同为浅灰底条（层级在导航之下），通栏无圆角不需要 tuck 延伸 */
+    background: var(--color-surface);
+    box-shadow: var(--shadow-nav-bar-sticky);
+  }
+
+  /* 通栏条不出下沿圆角（移动端恒为吸顶态，须压过上面 .is-sticky 的圆角） */
+  .tool-tab-bar.is-sticky {
+    border-radius: 0;
+  }
+
+  :root.dark .tool-tab-bar.is-sticky {
+    border-bottom: 1px solid var(--color-border);
   }
 
   .tool-content {

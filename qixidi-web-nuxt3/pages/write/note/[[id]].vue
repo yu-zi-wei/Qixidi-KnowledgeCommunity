@@ -145,7 +145,7 @@ const handleBack = () => {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--color-surface);
+  background: var(--color-page-bg);
   overflow: hidden;
 }
 

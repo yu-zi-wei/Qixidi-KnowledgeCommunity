@@ -71,11 +71,10 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+/* 分区：透明 + 顶部 hairline（白纸上不出面板底与投影，与创作者中心首页同语言） */
 .recent-articles {
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  box-shadow: var(--shadow-sm);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border-light);
   display: flex;
   flex-direction: column;
 }
@@ -88,6 +87,7 @@ onMounted(async () => {
 }
 
 .panel-title {
+  font-family: var(--font-display);
   font-size: var(--text-lg);
   font-weight: 600;
   color: var(--color-ink);
@@ -147,7 +147,7 @@ onMounted(async () => {
 }
 
 .article-item:hover {
-  background: var(--color-surface-warm);
+  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
 }
 
 .article-info {

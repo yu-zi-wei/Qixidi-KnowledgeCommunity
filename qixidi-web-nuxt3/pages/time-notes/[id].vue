@@ -142,8 +142,9 @@ watch(() => route.params.id, async (newId, oldId) => {
 .detail-card {
   max-width: 800px;
   width: 100%;
-  /* 正文纸片：与评论纸片同语言（无投影，靠明度差浮起） */
+  /* 正文纸片：无投影（白页下纸片与页底同色，靠 hairline 描边浮起） */
   background: var(--color-paper);
+  border: 1px solid var(--color-border-light);
   border-radius: var(--radius-md);
   overflow: hidden;
   position: relative;

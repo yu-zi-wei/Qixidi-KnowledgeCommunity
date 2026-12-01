@@ -128,15 +128,14 @@ onMounted(() => loadData())
   gap: 16px;
 }
 
+/* 页头：透明工具栏，底部 hairline 与内容分区（白纸上不出面板底与投影） */
 .page-header {
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .header-left {
@@ -152,6 +151,7 @@ onMounted(() => loadData())
 }
 
 .page-title {
+  font-family: var(--font-display);
   font-size: var(--text-lg);
   font-weight: 600;
   color: var(--color-ink);
@@ -166,10 +166,6 @@ onMounted(() => loadData())
 .transfer-wrapper {
   flex: 1;
   min-height: 0;
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
 }

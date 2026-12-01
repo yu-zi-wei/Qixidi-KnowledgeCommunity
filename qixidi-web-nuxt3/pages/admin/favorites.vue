@@ -253,32 +253,26 @@ onMounted(() => fetchList())
   overflow: hidden;
 }
 
-/* 顶部操作区 */
+/* 顶部操作区：透明工具栏，底部 hairline 与列表分区 */
 .header-section {
   flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .search-bar {
   flex: 1;
 }
 
-/* 列表区域 */
+/* 列表区域：透明（白纸上不出面板底，卡片各自成块） */
 .list-section {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4);
-  box-shadow: var(--shadow-sm);
 }
 
 .loading-state,
@@ -323,27 +317,28 @@ onMounted(() => fetchList())
   background: var(--color-ink-muted);
 }
 
-/* 收藏夹列表 - 横向卡片行（对齐随笔专辑管理页） */
+/* 收藏夹列表 - 不出卡片：行间靠 hairline 分隔 */
 .collection-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0;
 }
 
-/* 收藏夹卡片 */
+/* 收藏夹行：透明行 + hairline 分行，hover 墨染 */
 .collection-item {
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 14px 16px;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-lg);
-  transition: all var(--transition-base);
+  transition: background-color var(--transition-base);
+}
+
+.collection-item + .collection-item {
+  border-top: 1px solid var(--color-border-light);
 }
 
 .collection-item:hover {
-  border-color: var(--color-primary-light);
-  box-shadow: var(--shadow-md);
+  background: color-mix(in srgb, var(--color-ink) 3%, transparent);
 }
 
 /* 图标区 */

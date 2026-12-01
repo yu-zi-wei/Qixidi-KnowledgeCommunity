@@ -208,11 +208,11 @@ const buildFilterLink = (overrides: { albumId?: number | null; label?: string | 
   }
 }
 
-/* 滚动容器：透明，底色分块给到各分区 */
+/* 滚动容器：透明，各分区靠 hairline 分隔（与首页侧栏同语言） */
 .reading-essays-sidebar {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 0;
   height: 100%;
   max-height: 100%;
   overflow-y: auto;
@@ -226,13 +226,16 @@ const buildFilterLink = (overrides: { albumId?: number | null; label?: string | 
   display: none;
 }
 
-/* 区块样式：半透明纸页底分块成形，块间留隙（随笔侧边栏定版） */
+/* 区块样式：纸页内的栏目，细分隔线分隔，不出底色（随笔页不出卡片） */
 .sidebar-card {
-  padding: 18px 16px 20px;
-  background: var(--card-bg);
-  border-radius: var(--radius-md);
+  padding: 18px 0 20px;
+  border-bottom: 1px solid var(--color-border);
   animation: sidebar-card-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--delay, 0) * 0.04s) forwards;
   opacity: 0;
+}
+
+.sidebar-card:last-child {
+  border-bottom: none;
 }
 
 /* 占位状态 */
@@ -323,15 +326,12 @@ const buildFilterLink = (overrides: { albumId?: number | null; label?: string | 
 }
 
 .album-card:hover {
-  background: rgba(0, 0, 0, 0.03);
+  /* 墨浸染，双主题同式 */
+  background: color-mix(in srgb, var(--color-ink) 3%, transparent);
 }
 
 .album-card.active {
   background: var(--color-primary-light);
-}
-
-:root.dark .album-card:hover {
-  background: rgba(255, 255, 255, 0.04);
 }
 
 .album-cover {
@@ -427,31 +427,25 @@ const buildFilterLink = (overrides: { albumId?: number | null; label?: string | 
 .tag-cloud-item {
   font-size: 13px;
   color: var(--color-ink-light);
-  background: rgba(0, 0, 0, 0.03);
+  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
   padding: 5px 10px;
   border: none;
   border-radius: var(--radius-sm);
   cursor: pointer;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: all var(--transition-fast);
 }
 
 .tag-cloud-item:hover {
-  background: rgba(61, 90, 128, 0.08);
+  background: var(--color-primary-light);
   color: var(--color-primary);
 }
 
+/* 选中 = 书签语言：浅蓝纸底 + 墨蓝字（与分类导航选中态同源），不用实心色块 */
 .tag-cloud-item.active {
-  background: var(--color-primary);
-  color: #fff;
-}
-
-:root.dark .tag-cloud-item {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-:root.dark .tag-cloud-item:hover {
-  background: rgba(90, 127, 168, 0.15);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 500;
 }
 
 .sidebar-empty {

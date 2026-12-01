@@ -528,16 +528,19 @@ const { isSticky } = useStickyScroll('.home-nav-bar', 0)
   background: var(--nav-bar-bg);
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border-bottom: 1px solid var(--color-border-light);
-  box-shadow: var(--shadow-sm);
+  /* 无边线：白页上靠导航专用大扩散影出浮起感（通用贴边影在白底不可见）。
+     下方有二级导航吸顶贴合时本栏样式不变（浮在最前、层级在二级栏之上），衔接由二级栏负责（--shadow-nav-bar-tuck） */
+  border: none;
+  box-shadow: var(--shadow-nav-bar);
   height: 66px;
   border-radius: 32px;
   transition: border-radius 0.3s ease, box-shadow 0.3s ease;
 }
 
+/* 吸顶：收窄圆角 + 加重投影（有无二级栏贴合都一样；贴合时投影落在二级栏顶部形成前后层次） */
 .home-nav-bar.is-sticky {
-  border-radius: 6px;
-  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-nav-bar-sticky);
 }
 
 /* Logo */
@@ -586,7 +589,7 @@ const { isSticky } = useStickyScroll('.home-nav-bar', 0)
 .action-icon { width: 20px; height: 20px; stroke-width: 1.5; }
 .nav-avatar { flex-shrink: 0; cursor: pointer; transition: transform 0.2s ease; }
 .nav-avatar:hover { transform: scale(1.08); }
-.login-btn { padding: 7px 18px; font-size: 14px; font-weight: 500; color: var(--color-surface); background: var(--color-ink); border: none; border-radius: var(--radius-full); cursor: pointer; transition: all 0.25s ease; white-space: nowrap; flex-shrink: 0; }
+.login-btn { padding: 7px 18px; font-size: 14px; font-weight: 500; color: var(--color-paper); background: var(--color-ink); border: none; border-radius: var(--radius-full); cursor: pointer; transition: all 0.25s ease; white-space: nowrap; flex-shrink: 0; }
 .login-btn:hover { background: var(--color-primary); transform: translateY(-1px); box-shadow: var(--shadow-md); }
 
 /* 汉堡菜单按钮 */
@@ -596,7 +599,7 @@ const { isSticky } = useStickyScroll('.home-nav-bar', 0)
 
 /* ==================== 移动端菜单抽屉 ==================== */
 .mobile-menu-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 10000; background: rgba(0,0,0,0.5); }
-.mobile-menu-drawer { position: absolute; top: 0; left: 0; bottom: 0; width: 220px; max-width: 70vw; background: var(--color-surface); display: flex; flex-direction: column; box-shadow: var(--shadow-float); }
+.mobile-menu-drawer { position: absolute; top: 0; left: 0; bottom: 0; width: 220px; max-width: 70vw; background: var(--color-paper); border-right: 1px solid var(--color-border-light); display: flex; flex-direction: column; box-shadow: var(--shadow-float); }
 .mobile-menu-header { display: flex; align-items: center; justify-content: space-between; padding: 16px; border-bottom: 1px solid var(--color-border-light); }
 .mobile-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .mobile-logo-icon { width: 28px; height: 28px; object-fit: contain; }
@@ -647,7 +650,8 @@ const { isSticky } = useStickyScroll('.home-nav-bar', 0)
 
 /* ==================== 用户 Popover ==================== */
 .user-popover {
-  background: var(--color-surface);
+  /* 浮层保持纯白（与 Naive 弹层同色），靠 hairline + 阴影出形 */
+  background: var(--color-paper);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-float);
   border: 1px solid var(--color-border-light);
@@ -878,6 +882,9 @@ const { isSticky } = useStickyScroll('.home-nav-bar', 0)
     z-index: 9999;
     height: 56px;
     border-radius: 0 !important;
+    /* 通栏固定条：无边线，投影固定用吸顶档（下方二级栏贴合时投影落在其顶部，形成前后层次） */
+    border: none;
+    box-shadow: var(--shadow-nav-bar-sticky);
     box-sizing: border-box;
   }
 

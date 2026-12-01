@@ -24,6 +24,7 @@
           </div>
         </div>
         <n-menu
+          class="admin-menu"
           :value="activeMenu"
           :options="menuOptions"
           :root-indent="20"
@@ -192,10 +193,9 @@ const handleApply = () => {
 .admin-sidebar {
   width: 220px;
   flex-shrink: 0;
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: 16px;
-  box-shadow: var(--shadow-sm);
+  /* 整个创作者中心一张白纸：侧栏不铺卡片底，靠右侧 hairline 与内容分栏（与门户用户主页侧栏同语言） */
+  padding: 4px 20px 16px 0;
+  border-right: 1px solid var(--color-border-light);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -283,6 +283,28 @@ const handleApply = () => {
   width: 18px;
   height: 18px;
 }
+
+/* 菜单选中/悬停态对齐门户书签语言（选中 = 浅蓝纸底 + 墨蓝字，悬停 = 墨色浸染）。
+   Naive 把这些主题变量写在菜单根节点的 inline style 上，类选择器压不过——覆盖必须 !important
+   （实测经 :style 追加同名变量不生效，仍是 Naive 默认值） */
+.admin-menu {
+  --n-item-color-active: var(--color-primary-light) !important;
+  --n-item-color-active-hover: var(--color-primary-light) !important;
+  --n-item-color-hover: color-mix(in srgb, var(--color-ink) 4%, transparent) !important;
+  --n-item-text-color-active: var(--color-primary) !important;
+  --n-item-text-color-active-hover: var(--color-primary) !important;
+  --n-item-icon-color-active: var(--color-primary) !important;
+  --n-item-icon-color-active-hover: var(--color-primary) !important;
+  --n-arrow-color-active: var(--color-primary) !important;
+  --n-arrow-color-active-hover: var(--color-primary) !important;
+}
+
+/* 选中项字重与门户书签 tab 激活态一致 */
+.admin-sidebar :deep(.n-menu-item-content--selected .n-menu-item-content-header) {
+  font-weight: 500;
+}
+
+/* 菜单图标是后台配置的彩色 SVG：默认即保持原色（不去色压灰），选中态只靠底色与文字色区分 */
 
 .sidebar-apply {
   margin-top: auto;

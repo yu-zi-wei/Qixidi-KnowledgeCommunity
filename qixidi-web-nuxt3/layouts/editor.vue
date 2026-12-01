@@ -7,6 +7,6 @@
 <style scoped>
 .layout-editor {
   min-height: 100vh;
-  background: var(--color-surface);
+  background: var(--color-page-bg);
 }
 </style>

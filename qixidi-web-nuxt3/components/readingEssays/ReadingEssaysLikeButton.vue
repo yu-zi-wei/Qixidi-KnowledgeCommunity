@@ -58,17 +58,17 @@ const toggleLike = async () => {
 </script>
 
 <style scoped>
-/* 点赞按钮：小胶囊，赞过红心实底 */
+/* 点赞按钮：默认透明（不出胶囊底），hover 淡红墨染，赞过 = 红心 + 淡红底 */
 .essay-like-btn {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 12px;
+  padding: 3px 10px;
   border: none;
   border-radius: var(--radius-full);
   font-size: var(--text-xs);
   color: var(--color-ink-muted);
-  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
+  background: transparent;
   cursor: pointer;
   transition: all var(--transition-fast);
   font-family: var(--font-body);
@@ -76,7 +76,8 @@ const toggleLike = async () => {
 }
 
 .essay-like-btn:hover {
-  color: var(--color-ink);
+  color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 8%, transparent);
 }
 
 .essay-like-btn.is-liked {

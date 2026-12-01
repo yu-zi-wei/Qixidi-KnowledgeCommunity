@@ -375,15 +375,21 @@ onMounted(async () => {
   scrollbar-width: none;
   -ms-overflow-style: none;
   background: transparent;
-  /* 只过渡背景色：border-bottom 不参与过渡，滚回顶部时细线瞬间移除（与首页同款，all 会让边线渐隐残留） */
-  transition: background-color 0.3s ease;
+  /* 只过渡背景色与投影（与导航的吸顶/贴合切换同步渐变） */
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
+/* 吸顶贴合态：层级在导航之下——浅灰底条藏到导航圆角背后（与首页 ContentTabBar 同款，tuck 延伸见 main.css），
+   导航的吸顶影落在本条顶部形成前后层次；本条只出底部投影与下沿圆角，不出边线 */
 .category-nav.is-sticky {
-  /* 吸顶与首页二级菜单（ContentTabBar）同款：不透明纸色 + 底部细线 + 悬垂影，无 blur */
-  background: var(--color-page-bg);
+  background: var(--color-surface);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  box-shadow: var(--shadow-nav-bar-tuck), var(--shadow-nav-bar-sticky);
+}
+
+/* 深色底上投影弱，保留底部细线出形 */
+:root.dark .category-nav.is-sticky {
   border-bottom: 1px solid var(--color-border);
-  box-shadow: var(--shadow-nav);
 }
 
 .category-nav::-webkit-scrollbar {
@@ -429,21 +435,27 @@ onMounted(async () => {
     padding: 10px 16px;
     margin-top: 0;
     margin-bottom: 0;
-    /* 始终 fixed：与首页 ContentTabBar 移动端同款（不透明纸色 + 底部细线 + 悬垂影） */
-    background: var(--color-page-bg);
+    /* 始终 fixed、始终贴在通栏导航下方：同为浅灰底条（与首页 ContentTabBar 移动端同款），通栏无圆角不需要 tuck 延伸 */
+    background: var(--color-surface);
+    box-shadow: var(--shadow-nav-bar-sticky);
+  }
+
+  :root.dark .category-nav {
     border-bottom: 1px solid var(--color-border);
-    box-shadow: var(--shadow-nav);
+  }
+
+  /* 通栏条不出下沿圆角（移动端恒为吸顶态，须压过上面 .is-sticky 的圆角） */
+  .category-nav.is-sticky {
+    border-radius: 0;
   }
 }
 
-/* 筛选状态：小面积纸片点缀，无框无 blur */
+/* 筛选状态：透明行（不出灰底块），筛选词为小面积书签点缀 */
 .filter-status {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 16px;
-  background: var(--color-paper);
-  border-radius: var(--radius-sm);
+  padding: 2px 0;
   font-size: 14px;
 }
 

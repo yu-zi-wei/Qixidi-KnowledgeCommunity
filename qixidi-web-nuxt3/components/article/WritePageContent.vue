@@ -539,7 +539,7 @@ const handleBack = () => {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--color-surface);
+  background: var(--color-page-bg);
   overflow: hidden;
 }
 
@@ -560,7 +560,7 @@ const handleBack = () => {
   overflow: hidden;
 }
 
-/* 右侧配置面板 */
+/* 右侧配置面板（与编辑区同处一张白纸，靠 hairline 竖线分隔） */
 .config-panel {
   flex: 3;
   min-width: 320px;
@@ -568,6 +568,7 @@ const handleBack = () => {
   display: flex;
   flex-direction: column;
   background: var(--color-surface-warm);
+  border-left: 1px solid var(--color-border-light);
   overflow: hidden;
 }
 
@@ -797,7 +798,7 @@ const handleBack = () => {
 .category-card.active {
   border-color: var(--color-primary);
   background: var(--color-primary);
-  color: var(--color-surface);
+  color: var(--color-paper);
   font-weight: 500;
 }
 

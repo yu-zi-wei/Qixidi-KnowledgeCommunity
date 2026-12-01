@@ -245,16 +245,15 @@ onMounted(loadData)
   overflow: hidden;
 }
 
-/* 表单区 */
+/* 表单区：透明，底部 hairline 与列表分区（白纸上不出面板底与投影） */
 .feedback-form-section {
   flex-shrink: 0;
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  box-shadow: var(--shadow-sm);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .section-title {
+  font-family: var(--font-display);
   font-size: var(--text-lg);
   font-weight: 600;
   color: var(--color-ink);
@@ -283,17 +282,13 @@ onMounted(loadData)
   color: var(--color-ink-muted);
 }
 
-/* 列表区：吃掉剩余高度，内部 list-body 滚动，分页常驻底部 */
+/* 列表区：吃掉剩余高度，内部 list-body 滚动，分页常驻底部；透明不铺面板底 */
 .feedback-list-section {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: 20px 24px 16px;
-  box-shadow: var(--shadow-sm);
 }
 
 /* 切换 tab + 状态筛选 + 刷新 同一行 */
@@ -326,12 +321,13 @@ onMounted(loadData)
   flex-wrap: wrap;
 }
 
+/* 状态筛选胶囊：无边线，默认浅灰底，选中 = 浅蓝纸底 + 墨蓝字（与门户书签 tab 同语言） */
 .filter-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 3px 12px;
-  border: 1px solid var(--color-border-light);
+  border: none;
   border-radius: var(--radius-full);
   background: var(--color-surface);
   cursor: pointer;
@@ -339,12 +335,11 @@ onMounted(loadData)
 }
 
 .filter-chip:hover {
-  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-ink) 5%, var(--color-surface));
 }
 
 .filter-chip.active {
-  border-color: var(--color-primary);
-  background: var(--color-primary-light, rgba(102, 126, 234, 0.08));
+  background: var(--color-primary-light);
 }
 
 .chip-count {
@@ -358,8 +353,9 @@ onMounted(loadData)
   color: var(--color-ink-muted);
 }
 
+.filter-chip.active .chip-count,
 .filter-chip.active .chip-label {
-  color: var(--color-ink);
+  color: var(--color-primary);
 }
 
 /* 列表滚动容器：滚动条只出现在这里 */
@@ -402,7 +398,7 @@ onMounted(loadData)
 }
 
 .feedback-item:hover {
-  background: var(--color-surface-warm);
+  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
 }
 
 .item-main {

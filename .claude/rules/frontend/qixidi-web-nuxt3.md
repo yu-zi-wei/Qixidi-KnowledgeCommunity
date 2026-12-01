@@ -112,6 +112,7 @@ Nuxt SSR 下 scoped CSS 注入顺序不稳定，**不同组件共用同一类名
 
 - **n-menu/n-tree 的 key 必须唯一**：折叠/展开按 key 增删，key 重复会联动。分组节点的 key 一律用唯一 id（`menu-${item.id}`），叶子节点可用 route（供 `:value` 高亮匹配）；`route || fallback` 兜不住非空占位串（如 `"-"`），见 `layouts/admin.vue` 的 `getMenuKey`
 - **n-tabs 占满整行**：放进 flex 行内会独自占一行挤走其他元素，需 `width: auto; flex-shrink: 0`
+- **Naive 主题变量（`--n-*`）挂在组件根节点的 inline style 上**：类选择器与 `:style` 追加同名变量都压不过（实证 n-menu 选中色仍是默认值），覆盖必须在组件根的类规则里写 `!important`（见 `layouts/admin.vue` 的 `.admin-menu`）
 - **Transfer 穿梭框**：面板标题用 `source-title`/`target-title`（不是 render 函数）；不支持 `#source`/`#target` slot；高度用固定像素，禁百分比/flex。开发顺序：先最简实现跑通 → 再加样式，一次只改一个问题
 - **grid 双栏等宽**：并排卡片列写 `grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)`，不能只写 `1fr 1fr`（子项 min-width:auto，nowrap 长文本会撑开挤压相邻列，内部 ellipsis 失效）
 - **flex 子项含不可收缩内容（nowrap 胶囊/chip 横滚条）必须 `min-width: 0` 断链**：否则固有宽度沿 flex 链层层外传，移动端撑出整页横向滚动（实测：12 个月份胶囊 678px 把 375px 页面撑到 771px）；外层容器可再叠 `overflow-x: clip` 兜底

@@ -1,126 +1,32 @@
 <template>
   <div class="admin-dashboard">
-    <!-- 统计卡片区域 -->
-    <section class="stats-section">
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-icon stat-icon-article">
-            <FileText />
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ censusData?.articleCount || 0 }}</div>
-            <div class="stat-label">文章</div>
-          </div>
+    <!-- 统计卡片：圆角色卡（图标在左、数字与标签在右），每张一套渐变配色 -->
+    <section class="stats-grid">
+      <div v-for="stat in stats" :key="stat.key" class="stat-cell" :class="`theme-${stat.theme}`">
+        <div class="stat-icon">
+          <n-icon :component="stat.icon" />
         </div>
-
-        <div class="stat-card">
-          <div class="stat-icon stat-icon-column">
-            <Layout />
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ censusData?.specialColumnCount || 0 }}</div>
-            <div class="stat-label">专栏</div>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon stat-icon-collection">
-            <Bookmark />
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ censusData?.collectionCount || 0 }}</div>
-            <div class="stat-label">收藏夹</div>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon stat-icon-follow">
-            <Users />
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ censusData?.followCount || 0 }}</div>
-            <div class="stat-label">关注</div>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon stat-icon-comment">
-            <MessageCircle />
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ censusData?.commentCount || 0 }}</div>
-            <div class="stat-label">评论</div>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon stat-icon-album">
-            <Disc />
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ censusData?.albumCount || 0 }}</div>
-            <div class="stat-label">专辑</div>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon stat-icon-essay">
-            <Notebook />
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ censusData?.dictumCount || 0 }}</div>
-            <div class="stat-label">随笔</div>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon stat-icon-notes">
-            <Clock />
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ censusData?.timeNotesCount || 0 }}</div>
-            <div class="stat-label">时光小记</div>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon stat-icon-fabulous">
-            <Heart />
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ censusData?.fansFabulousCount || 0 }}</div>
-            <div class="stat-label">获赞</div>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon stat-icon-view">
-            <Eye />
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ formatViewCount(censusData?.viewCount) }}</div>
-            <div class="stat-label">总浏览</div>
-          </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ statValue(stat) }}</div>
+          <div class="stat-label">{{ stat.label }}</div>
         </div>
       </div>
     </section>
 
     <!-- 快捷创作入口 -->
-    <section class="quick-actions-section">
-      <div class="quick-actions">
-        <button class="quick-action-btn" @click="navigateTo('/write/article')">
-          <n-icon size="18"><Edit /></n-icon>
-          <span>写文章</span>
-        </button>
-        <button class="quick-action-btn" @click="openEssayDrawer">
-          <n-icon size="18"><Notebook /></n-icon>
-          <span>记随笔</span>
-        </button>
-        <button class="quick-action-btn" @click="navigateTo('/write/note')">
-          <n-icon size="18"><Clock /></n-icon>
-          <span>时光小记</span>
-        </button>
-      </div>
+    <section class="quick-actions">
+      <button class="quick-action-btn" @click="navigateTo('/write/article')">
+        <n-icon size="18"><Edit /></n-icon>
+        <span>写文章</span>
+      </button>
+      <button class="quick-action-btn" @click="openEssayDrawer">
+        <n-icon size="18"><Notebook /></n-icon>
+        <span>记随笔</span>
+      </button>
+      <button class="quick-action-btn" @click="navigateTo('/write/note')">
+        <n-icon size="18"><Clock /></n-icon>
+        <span>时光小记</span>
+      </button>
     </section>
 
     <!-- 投稿贡献图 -->
@@ -170,6 +76,7 @@
 
 <script setup lang="ts">
 import { FileText, Layout, Bookmark, Users, MessageCircle, Disc, Notebook, Clock, Heart, Edit, Eye } from '@vicons/tabler'
+import type { Component } from 'vue'
 import type { CensusTrendItem, SubmissionCensusType } from '~/types'
 
 definePageMeta({ layout: 'admin', middleware: 'creator' })
@@ -196,6 +103,43 @@ const { data: submissionData } = await useAsyncData(
 // 投稿贡献图统计口径：全部 / 文章 / 小记
 const submissionType = ref<SubmissionCensusType>('all')
 
+// ==================== 统计卡片 ====================
+// theme 对应样式里的 .theme-* 配色（图标块渐变 + 卡片底色 / 边框），值取 censusData 同名字段
+type StatTheme = 'article' | 'column' | 'collection' | 'follow' | 'comment' | 'album' | 'essay' | 'notes' | 'fabulous' | 'view'
+
+interface StatDef {
+  key: string
+  label: string
+  icon: Component
+  theme: StatTheme
+  format?: (v: number | undefined) => string
+}
+
+// 数量过万缩写显示（w）
+const formatWan = (v: number | undefined) => {
+  const n = v || 0
+  return n >= 10000 ? `${(n / 10000).toFixed(1)}w` : String(n)
+}
+
+const stats: StatDef[] = [
+  { key: 'articleCount', label: '文章', icon: FileText, theme: 'article' },
+  { key: 'specialColumnCount', label: '专栏', icon: Layout, theme: 'column' },
+  { key: 'collectionCount', label: '收藏夹', icon: Bookmark, theme: 'collection' },
+  { key: 'followCount', label: '关注', icon: Users, theme: 'follow' },
+  { key: 'commentCount', label: '评论', icon: MessageCircle, theme: 'comment' },
+  { key: 'albumCount', label: '专辑', icon: Disc, theme: 'album' },
+  { key: 'dictumCount', label: '随笔', icon: Notebook, theme: 'essay' },
+  { key: 'timeNotesCount', label: '时光小记', icon: Clock, theme: 'notes' },
+  { key: 'fansFabulousCount', label: '获赞', icon: Heart, theme: 'fabulous' },
+  { key: 'viewCount', label: '总浏览', icon: Eye, theme: 'view', format: formatWan }
+]
+
+const statValue = (stat: StatDef) => {
+  const value = (censusData.value as Record<string, number | undefined> | null)?.[stat.key]
+  return stat.format ? stat.format(value) : String(value || 0)
+}
+
+// ==================== 近 30 天趋势 ====================
 // 获取近30天趋势数据
 const { data: browseTrendData } = await useAsyncData(
   'admin-browse-trend',
@@ -231,138 +175,158 @@ const toAlignedValues = (map: Record<string, number>) => trendDates.map(d => map
 const browseValues = computed(() => toAlignedValues(toDailyMap(browseTrendData.value)))
 const fabulousValues = computed(() => toAlignedValues(toDailyMap(interactTrendData.value, 'fabulous')))
 const commentValues = computed(() => toAlignedValues(toDailyMap(interactTrendData.value, 'comment')))
-
-// 浏览量过万缩写显示
-const formatViewCount = (v: number | undefined) => {
-  const n = v || 0
-  if (n >= 10000) return `${(n / 10000).toFixed(1)}w`
-  return String(n)
-}
 </script>
 
 <style scoped>
 .admin-dashboard {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  /* 整页一张白纸：分区不铺面板底不出投影，靠顶部 hairline 分隔（与门户「一张纸」版面同语言） */
+  gap: var(--space-5);
 }
 
-/* 统计卡片区域 */
-.stats-section {
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  box-shadow: var(--shadow-sm);
-}
-
+/* ==================== 统计卡片 ==================== */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 16px;
+  gap: var(--space-4);
 }
 
-.stat-card {
+/* 圆角数据卡（图标在左、数字与标签在右）：灰色底 + hairline + 轻投影，hover 墨染。
+   彩色只出现在图标块的渐变上（.theme-* 的 --c1 / --c2），卡片本身不着色 */
+.stat-cell {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 16px;
-  background: var(--color-surface-warm);
-  border-radius: var(--radius-md);
-  transition: all var(--transition-base);
+  gap: var(--space-3);
+  /* 横向内边距 16px：五列时每卡内容宽约 133px，图标 48 + 间距 12 后给数值留约 73px，容得下「100.5w」这类五位数缩写 */
+  padding: 20px var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  transition: background-color var(--transition-base);
 }
 
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+/* 十套渐变配色（沿用改版前的图标渐变色） */
+.stat-cell.theme-article {
+  --c1: #667eea;
+  --c2: #764ba2;
+}
+
+.stat-cell.theme-column {
+  --c1: #f093fb;
+  --c2: #f5576c;
+}
+
+.stat-cell.theme-collection {
+  --c1: #4facfe;
+  --c2: #00f2fe;
+}
+
+.stat-cell.theme-follow {
+  --c1: #43e97b;
+  --c2: #38f9d7;
+}
+
+.stat-cell.theme-comment {
+  --c1: #fa709a;
+  --c2: #fee140;
+}
+
+.stat-cell.theme-album {
+  --c1: #a18cd1;
+  --c2: #fbc2eb;
+}
+
+.stat-cell.theme-essay {
+  --c1: #ffecd2;
+  --c2: #fcb69f;
+}
+
+.stat-cell.theme-notes {
+  --c1: #89f7fe;
+  --c2: #66a6ff;
+}
+
+.stat-cell.theme-fabulous {
+  --c1: #ff6b6b;
+  --c2: #ee5a24;
+}
+
+.stat-cell.theme-view {
+  --c1: #43e97b;
+  --c2: #38f9d7;
+}
+
+/* hover 墨染 */
+.stat-cell:hover {
+  background: color-mix(in srgb, var(--color-ink) 3%, var(--color-surface));
 }
 
 .stat-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-md);
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-lg);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  color: #fff;
+  background: linear-gradient(135deg, var(--c1) 0%, var(--c2) 100%);
+  /* 轻投影：让渐变块在灰底上立起来（中性色，不带颜色） */
+  box-shadow: var(--shadow-md);
 }
 
-.stat-icon svg {
+.stat-icon :deep(svg) {
   width: 22px;
   height: 22px;
-  color: #fff;
 }
 
-.stat-icon-article {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.stat-icon-column {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-}
-
-.stat-icon-collection {
-  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-}
-
-.stat-icon-follow {
-  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-}
-
-.stat-icon-comment {
-  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-}
-
-.stat-icon-album {
-  background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
-}
-
-.stat-icon-essay {
-  background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
-}
-
-.stat-icon-essay svg {
+/* 随笔是浅桃色渐变，白色图标压不住，用深灰（沿用旧版） */
+.stat-cell.theme-essay .stat-icon {
   color: #666;
 }
 
-.stat-icon-notes {
-  background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+.stat-content {
+  min-width: 0;
 }
 
-.stat-icon-fabulous {
-  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+/* 数字用衬线体做视觉锚点（与门户排行序号、用户统计同源），粗体压得住卡片 */
+.stat-value {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--color-ink);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
-.stat-icon-view {
-  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+.stat-label {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-ink-light);
+  margin-top: 2px;
 }
 
-/* 快捷创作入口 */
-.quick-actions-section {
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: 16px 24px;
-  box-shadow: var(--shadow-sm);
-}
-
+/* ==================== 快捷创作入口 ==================== */
 .quick-actions {
   display: flex;
-  gap: 12px;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 
+/* 普通描边按钮（控件，不是色块卡片） */
 .quick-action-btn {
-  flex: 1;
-  min-width: 140px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  padding: 12px 20px;
-  border: 1px solid var(--color-border-light);
+  padding: 8px 20px;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface-warm);
-  color: var(--color-ink);
-  font-size: var(--text-base);
+  background: transparent;
+  color: var(--color-ink-light);
+  font-size: var(--text-sm);
+  font-family: var(--font-body);
   cursor: pointer;
   transition: all var(--transition-base);
 }
@@ -370,54 +334,20 @@ const formatViewCount = (v: number | undefined) => {
 .quick-action-btn:hover {
   border-color: var(--color-primary);
   color: var(--color-primary);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
+}
+
+/* ==================== 分区（透明 + 顶部 hairline） ==================== */
+.submission-section,
+.trend-section {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border-light);
 }
 
 /* 最新互动 + 最近编辑双栏：minmax(0,1fr) 等宽且允许收缩到内容省略，否则子项 min-width:auto 会互相挤压 */
 .insight-section {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 24px;
-}
-
-.stat-content {
-  min-width: 0;
-}
-
-.stat-value {
-  font-size: var(--text-xl);
-  font-weight: 700;
-  color: var(--color-ink);
-  line-height: 1.2;
-}
-
-.stat-label {
-  font-size: var(--text-sm);
-  color: var(--color-ink-muted);
-  margin-top: 2px;
-}
-
-/* 投稿贡献图区域 */
-.submission-section {
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  box-shadow: var(--shadow-sm);
-}
-
-/* 数据趋势区域 */
-.trend-section {
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  box-shadow: var(--shadow-sm);
-}
-
-.trend-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px;
+  gap: var(--space-5);
 }
 
 .section-header {
@@ -427,6 +357,7 @@ const formatViewCount = (v: number | undefined) => {
 }
 
 .section-title {
+  font-family: var(--font-display);
   font-size: var(--text-lg);
   font-weight: 600;
   color: var(--color-ink);
@@ -444,20 +375,21 @@ const formatViewCount = (v: number | undefined) => {
   font-size: var(--text-xs);
   color: var(--color-ink-muted);
   background: none;
-  border: 1px solid var(--color-border-light);
+  border: none;
   border-radius: var(--radius-full);
   cursor: pointer;
+  font-family: var(--font-body);
   transition: all var(--transition-fast);
 }
 
 .submission-tab:hover {
   color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
 }
 
 .submission-tab.active {
   color: var(--color-primary);
   background: var(--color-primary-light);
-  border-color: transparent;
   font-weight: 500;
 }
 
@@ -465,7 +397,13 @@ const formatViewCount = (v: number | undefined) => {
   width: 100%;
 }
 
-/* 响应式 */
+.trend-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+}
+
+/* ==================== 响应式 ==================== */
 @media (max-width: 1200px) {
   .stats-grid {
     grid-template-columns: repeat(4, 1fr);
@@ -478,8 +416,10 @@ const formatViewCount = (v: number | undefined) => {
 }
 
 @media (max-width: 768px) {
+  /* 窄屏侧栏仍占 200px，内容区很窄：按可用宽度自动排列（手机一列），固定两列会被裁切 */
   .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: var(--space-3);
   }
 
   .insight-section {
@@ -491,21 +431,27 @@ const formatViewCount = (v: number | undefined) => {
   }
 
   .quick-action-btn {
-    min-width: 100%;
+    flex: 1;
+    justify-content: center;
   }
 
-  .stat-card {
-    padding: 12px;
+  .stat-cell {
+    padding: 14px 12px;
   }
 
+  /* 窄屏卡片很窄：图标与数字同步缩小，避免挤出卡片 */
   .stat-icon {
     width: 36px;
     height: 36px;
   }
 
-  .stat-icon svg {
+  .stat-icon :deep(svg) {
     width: 18px;
     height: 18px;
+  }
+
+  .stat-value {
+    font-size: var(--text-xl);
   }
 }
 </style>

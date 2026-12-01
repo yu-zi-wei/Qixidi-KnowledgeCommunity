@@ -1,39 +1,44 @@
 /* ============================================
    筑与四叶 — 设计系统
-   主题：纸与墨（中性冷灰调 - 简洁舒适）
-   美学方向：一张纸 + 现代简洁
+   主题：纸与墨（白纸底 + 中性冷墨灰阶）
+   美学方向：一张白纸 + 现代简洁
    ============================================ */
 
 /* === 浅色主题（默认） === */
 :root {
-  /* 文字色阶 - 冷墨（中性墨黑，落在冷灰纸上） */
+  /* 文字色阶 - 冷墨（中性墨黑，落在白纸上） */
   --color-ink: #2e2f32;
   --color-ink-light: #505258;
   --color-ink-muted: #7a7d84;
   --color-ink-faint: #b0b3ba;
 
-  /* 背景色阶 - 中性冷灰三级纸面（纸桌最深 → 纸页居中 → 纸片最浅，层次靠明度差） */
-  --color-surface: #f9fafb;
-  --color-surface-warm: #f1f2f4;
-  --color-surface-dim: #e4e6ea;
-  /* 最浅纸片：书签卡、信息卡等需要从纸桌上浮起的卡片 */
+  /* 背景色阶 - 白纸 + 冷墨灰阶（白底定版）。层次与灰页时代相反：
+     卡片/凹陷面靠「比白页深一档」出形，浮层靠 hairline + 阴影出形——不存在「比页更白」的层级 */
+  --color-surface: #f7f8fa;
+  /* 整页级布局底色（user-home / admin / settings / 专栏·标签·合集详情页等）：必须与页底同值 */
+  --color-surface-warm: #ffffff;
+  /* 纸桌：hover、标签胶囊、占位底、表头 */
+  --color-surface-dim: #eceef1;
+  /* 上浮白纸片：弹层、下拉、抽屉（与白页同色，使用处必须配 hairline 边框 + 阴影才出形） */
   --color-paper: #ffffff;
+  /* 纸色（第二主题色）：纸张的暖白——白页上「一张纸」的表达，只作大面积浅底（阅读随笔便签卡），不作文字色 */
+  --color-paper-cream: #faf8f2;
 
-  /* 页面底色（整页一张纸：内容不铺底色不出块，html 背景专用） */
-  --color-page-bg: #f4f5f7;
+  /* 页面底色（整页一张白纸：内容不铺底色不出块，html 背景专用） */
+  --color-page-bg: #ffffff;
 
-  /* 凹陷面：比页底深一档的块面（随笔便签卡、评论输入卡；hover 在其上沾墨） */
-  --color-sunken: #edeef0;
+  /* 凹陷面：比页底深一档的块面（评论输入卡、统计凹槽；hover 在其上沾墨） */
+  --color-sunken: #f4f5f7;
 
-  /* 顶部导航栏背景（微透纸页色，配合毛玻璃模糊） */
+  /* 顶部导航栏背景（微透白纸色，配合毛玻璃模糊；白页下靠完整 hairline 描边出胶囊形） */
   --nav-bar-bg: rgba(255, 255, 255, 0.9);
 
   /* 网格效果 - 冷色调 */
   --grid-color: rgba(61, 90, 128, 0.035);
   --grid-size: 40px;
 
-  /* 卡片背景 - 纸页半透（侧边栏分块） */
-  --card-bg: rgba(255, 255, 255, 0.4);
+  /* 侧边栏分块底（随笔侧边栏等：白页上的浅灰块） */
+  --card-bg: var(--color-surface);
 
   /* 边框色 - 中性灰细线（加深一档让面板出形） */
   --color-border: #c8cbd0;
@@ -58,11 +63,11 @@
   /* 功能色 */
   --color-danger: #c44536;
 
-  --color-header-bg: rgba(244, 245, 247, 0.92);
-  --color-code-bg: #eef0f2;
+  --color-header-bg: rgba(255, 255, 255, 0.92);
+  --color-code-bg: #f3f5f7;
 
-  /* 内容块背景（卡片、面板、下拉等，自动跟随主题） */
-  --color-block-bg: rgba(255, 255, 255, 0.88);
+  /* 墨染 hover 底（文章卡、文章操作栏：白页上不能靠「变白」反馈，统一走墨色浸染） */
+  --color-block-bg: rgba(46, 47, 50, 0.04);
   --color-block-bg-hover: rgba(255, 255, 255, 0.97);
   --color-dropdown-bg: rgba(255, 255, 255, 0.97);
   --color-content-tint: rgba(255, 255, 255, 0.2);
@@ -123,8 +128,12 @@
   --shadow-md: 0 1px 2px rgba(30, 31, 34, 0.08), 0 2px 6px rgba(30, 31, 34, 0.06);
   --shadow-lg: 0 2px 4px rgba(30, 31, 34, 0.08), 0 6px 14px rgba(30, 31, 34, 0.06);
   --shadow-float: 0 4px 8px rgba(30, 31, 34, 0.1), 0 12px 28px rgba(30, 31, 34, 0.08);
-  /* 吸顶导航悬垂影：向下单侧投影（二级菜单吸顶态） */
-  --shadow-nav: 0 4px 12px rgba(30, 31, 34, 0.07);
+  /* 顶部导航胶囊影：白页上的悬浮药丸与页底同色，贴边影在白底不可见，须用大扩散低浓度的柔和投影出浮起感 */
+  --shadow-nav-bar: 0 1px 2px rgba(30, 31, 34, 0.06), 0 6px 20px rgba(30, 31, 34, 0.09);
+  --shadow-nav-bar-sticky: 0 2px 6px rgba(30, 31, 34, 0.08), 0 12px 32px rgba(30, 31, 34, 0.12);
+  /* 二级导航吸顶贴合态的「向上延伸底」：实色无模糊的投影当背景延伸用（不受自身 overflow 裁剪、不改布局），
+     把灰底伸到导航圆角背后——角部露灰、衔接无缝，二级栏与导航之间留出前后层次 */
+  --shadow-nav-bar-tuck: 0 calc(var(--space-3) * -1) 0 0 var(--color-surface);
 
   /* === 动画 === */
   --transition-fast: 0.15s ease;
@@ -163,6 +172,9 @@
 
   /* 最浅纸片（dark 对应浅色 #FCFAF2：比 surface 略亮一档） */
   --color-paper: #232329;
+
+  /* 纸色（dark：带暖调的深纸面） */
+  --color-paper-cream: #221f1d;
 
   /* 网格效果 */
   --grid-color: rgba(90, 127, 168, 0.08);
@@ -214,6 +226,9 @@
   --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.15);
   --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.3), 0 4px 10px rgba(0, 0, 0, 0.2);
   --shadow-float: 0 4px 8px rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.25);
+  /* 深色保持原贴边影（浅色的大扩散投影在深底上不可见也无必要） */
+  --shadow-nav-bar: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-nav-bar-sticky: 0 1px 2px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.15);
 
   /* 图表色阶（深色主题） */
   --chart-level-1: #2d333b;
@@ -297,7 +312,7 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-surface-dim);
+  background: var(--color-page-bg);
 }
 
 /* 设置页布局骨架（ssr: false，需立即可用的布局规则） */
@@ -552,16 +567,21 @@ a:hover {
   font-weight: 500;
 }
 
-/* 卡片：纸片底圆角方块，hover 只做墨水反应 */
+/* 卡片：浅灰纸片圆角方块（白页上靠比页深一档出形），hover 只做墨水反应 */
 .bm-card {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 14px 16px;
-  background: var(--color-paper);
+  background: var(--color-surface);
   border-radius: var(--radius-md);
   text-decoration: none;
   transition: background-color var(--transition-base);
+}
+
+/* 深色保持原纸片色（dark 的 surface 比页底只亮一档，出形不足） */
+.dark .bm-card {
+  background: var(--color-paper);
 }
 
 .bm-card:hover {

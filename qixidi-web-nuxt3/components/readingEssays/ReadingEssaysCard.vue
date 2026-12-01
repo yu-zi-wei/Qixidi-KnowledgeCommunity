@@ -100,8 +100,9 @@ onMounted(() => {
 }
 
 .reading-essays-card {
-  /* 便签面：比页底深一档的凹陷色块（与评论输入卡同源），无框无 blur */
-  background: var(--color-sunken);
+  /* 便签面：纸色（第二主题色，纸张的暖白），无框无投影。
+     瀑布流靠卡面高低错落出形——卡底不可透明，否则瀑布流消失 */
+  background: var(--color-paper-cream);
   border-radius: var(--radius-sm);
   padding: 20px;
   transition: background var(--transition-base);
@@ -121,8 +122,8 @@ onMounted(() => {
 }
 
 .reading-essays-card:hover {
-  /* hover 只做墨水反应：凹陷面沾墨，无位移无投影（浓度 2%：卡片面积大，hover 变色需克制） */
-  background: color-mix(in srgb, var(--color-ink) 2%, var(--color-sunken));
+  /* hover 只做墨水反应：卡面沾墨，无位移无投影（浓度 2%：卡片面积大，hover 变色需克制） */
+  background: color-mix(in srgb, var(--color-ink) 2%, var(--color-paper-cream));
 }
 
 /* 随笔内容（点击打开详情，悬停显示与详情抽屉同款虚线下划线） */

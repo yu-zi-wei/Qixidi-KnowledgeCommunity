@@ -202,12 +202,10 @@ useHead(() => ({
   flex: 1;
 }
 
-/* --- 专辑头部 - 固定不滚动 --- */
+/* --- 专辑头部 - 固定不滚动（不出面板底，底部 hairline 分隔） --- */
 .album-header {
   flex-shrink: 0;
-  background: var(--color-surface);
   border-bottom: 1px solid var(--color-border-light);
-  box-shadow: var(--shadow-sm);
 }
 
 .header-inner {
@@ -329,23 +327,27 @@ useHead(() => ({
 .essay-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  /* 不出卡片：条目间靠 hairline 分隔 */
+  gap: 0;
 }
 
-/* 随笔卡片 */
+/* 随笔条目：透明行 + hairline 分行（不出卡片），hover 墨染 */
 .essay-card {
-  padding: 16px 20px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  padding: 16px 12px;
+  margin: 0 -12px;
+  border-radius: var(--radius-sm);
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: all var(--transition-base);
+  transition: background-color var(--transition-base);
+}
+
+.essay-card + .essay-card {
+  border-top: 1px solid var(--color-border-light);
 }
 
 .essay-card:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--color-ink) 2.5%, transparent);
 }
 
 .essay-detail-link {

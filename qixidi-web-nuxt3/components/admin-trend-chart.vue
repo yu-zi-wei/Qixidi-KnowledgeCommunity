@@ -193,10 +193,11 @@ const handleMove = (e: MouseEvent) => {
   position: absolute;
   top: 4px;
   transform: translateX(-50%);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  /* 浮层：纯白纸片 + hairline + 投影出形 */
+  background: var(--color-paper);
+  border: 1px solid var(--color-border-light);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
   padding: 6px 10px;
   pointer-events: none;
   white-space: nowrap;

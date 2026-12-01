@@ -108,13 +108,22 @@ watch(() => route.params.id, async (newId, oldId) => {
   padding: 32px 24px;
 }
 
+/* 正文：不出卡片，直接落在白纸上（与列表页引语栏同语言），顶部短横线作引语锚点 */
 .detail-card {
+  position: relative;
   max-width: 800px;
   width: 100%;
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  overflow: hidden;
+  padding-top: 28px;
+}
+
+.detail-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 2px;
+  background: color-mix(in srgb, var(--color-primary) 40%, transparent);
 }
 
 /* 加载/错误状态 */

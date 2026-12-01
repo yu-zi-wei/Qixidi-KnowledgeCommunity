@@ -87,14 +87,20 @@ const activeGroupingId = computed(() => {
   -ms-overflow-style: none;
   /* 默认透明 */
   background: transparent;
-  transition: background-color 0.3s ease;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* 吸顶状态 - 纸色 + 底部细线 + 悬垂影 */
+/* 吸顶贴合态：层级在导航之下——浅灰底条藏到导航圆角背后（tuck 延伸见 main.css），
+   导航的吸顶影落在本条顶部形成前后层次；本条只出底部投影与下沿圆角，不出边线 */
 .tab-bar.is-sticky {
-  background: var(--color-page-bg);
+  background: var(--color-surface);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  box-shadow: var(--shadow-nav-bar-tuck), var(--shadow-nav-bar-sticky);
+}
+
+/* 深色底上投影弱，保留底部细线出形 */
+:root.dark .tab-bar.is-sticky {
   border-bottom: 1px solid var(--color-border);
-  box-shadow: var(--shadow-nav);
 }
 
 /* 移动端样式 */
@@ -109,10 +115,18 @@ const activeGroupingId = computed(() => {
     padding: 10px 16px;
     margin-top: 0;
     margin-bottom: 0;
-    /* 移动端默认就显示背景（因为始终 fixed） */
-    background: var(--color-page-bg);
+    /* 移动端始终 fixed、始终贴在通栏导航下方：同为浅灰底条（层级在导航之下），通栏无圆角不需要 tuck 延伸 */
+    background: var(--color-surface);
+    box-shadow: var(--shadow-nav-bar-sticky);
+  }
+
+  :root.dark .tab-bar {
     border-bottom: 1px solid var(--color-border);
-    box-shadow: var(--shadow-nav);
+  }
+
+  /* 通栏条不出下沿圆角（移动端恒为吸顶态，须压过上面 .is-sticky 的圆角） */
+  .tab-bar.is-sticky {
+    border-radius: 0;
   }
 }
 

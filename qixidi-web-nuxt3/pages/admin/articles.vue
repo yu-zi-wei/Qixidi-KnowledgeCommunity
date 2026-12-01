@@ -282,13 +282,9 @@ onMounted(() => fetchArticles())
   overflow: hidden;
 }
 
-/* 顶部区域 */
+/* 顶部区域：透明工具栏，不铺面板底（下方的状态 tab 自带 hairline 作为分区线） */
 .header-section {
   flex-shrink: 0;
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: 16px;
-  box-shadow: var(--shadow-sm);
 }
 
 .search-bar {
@@ -341,16 +337,12 @@ onMounted(() => fetchArticles())
   border-radius: 1px;
 }
 
-/* 列表区域 */
+/* 列表区域：透明（白纸上不出面板底，卡片各自成块）；与工具栏的间距由容器 gap 提供 */
 .list-section {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: 16px;
-  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
@@ -380,7 +372,8 @@ onMounted(() => fetchArticles())
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  /* 不出卡片：行间靠 hairline 分隔，不用间距 */
+  gap: 0;
   padding-right: 8px;
   margin-right: -8px;
 }
@@ -398,21 +391,21 @@ onMounted(() => fetchArticles())
   background: var(--color-ink-muted);
 }
 
-/* 文章卡片 */
+/* 文章行：不出卡片——透明行 + hairline 分行（与门户文章列表同语言），hover 墨染 */
 .article-item {
   display: flex;
   align-items: flex-start;
   gap: 16px;
   padding: 16px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-lg);
-  transition: all var(--transition-base);
+  transition: background-color var(--transition-base);
+}
+
+.article-item + .article-item {
+  border-top: 1px solid var(--color-border-light);
 }
 
 .article-item:hover {
-  border-color: var(--color-primary-light);
-  box-shadow: var(--shadow-md);
+  background: color-mix(in srgb, var(--color-ink) 3%, transparent);
 }
 
 /* 封面图 */

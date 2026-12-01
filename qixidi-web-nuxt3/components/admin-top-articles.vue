@@ -17,7 +17,7 @@
 
     <ul v-else class="top-list">
       <li v-for="(item, index) in topList" :key="item.id" class="top-item">
-        <span class="top-rank" :class="{ 'top-rank-hot': index < 3 }">{{ index + 1 }}</span>
+        <span class="top-rank" :class="index < 3 ? `top-rank-${index + 1}` : ''">{{ index + 1 }}</span>
         <NuxtLink :to="`/articles/${item.id}`" class="top-article-title">
           {{ item.articleTitle || '未命名文章' }}
         </NuxtLink>
@@ -89,11 +89,10 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+/* 分区：透明 + 顶部 hairline（白纸上不出面板底与投影，与创作者中心首页同语言） */
 .top-articles {
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  box-shadow: var(--shadow-sm);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border-light);
 }
 
 .top-header {
@@ -106,6 +105,7 @@ onMounted(async () => {
 }
 
 .top-title {
+  font-family: var(--font-display);
   font-size: var(--text-lg);
   font-weight: 600;
   color: var(--color-ink);
@@ -141,7 +141,7 @@ onMounted(async () => {
 }
 
 .top-item:hover {
-  background: var(--color-surface-warm);
+  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
 }
 
 .top-rank {
@@ -158,9 +158,20 @@ onMounted(async () => {
   flex-shrink: 0;
 }
 
-.top-rank-hot {
-  color: #fff;
-  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+/* 前三名：低饱和语义墨色浅底（与首页侧栏热门榜同序：红 / 琥珀 / 绿），不用高饱和渐变 */
+.top-rank-1 {
+  color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+}
+
+.top-rank-2 {
+  color: var(--tag-amber);
+  background: color-mix(in srgb, var(--tag-amber) 14%, transparent);
+}
+
+.top-rank-3 {
+  color: var(--tag-green);
+  background: color-mix(in srgb, var(--tag-green) 14%, transparent);
 }
 
 .top-article-title {

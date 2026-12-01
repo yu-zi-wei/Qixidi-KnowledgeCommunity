@@ -629,6 +629,9 @@ const labelItems = computed(() => {
     gap: 6px;
     background: var(--color-dropdown-bg);
     backdrop-filter: blur(12px);
+    /* 白页上悬浮操作条与页底同色：hairline + 投影出浮起形 */
+    border: 1px solid var(--color-border-light);
+    box-shadow: var(--shadow-lg);
   }
 
   .article-actions-sidebar.is-visible {

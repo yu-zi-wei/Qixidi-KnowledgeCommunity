@@ -1084,14 +1084,12 @@ useHead({
 }
 
 /* ==================== 私信聊天 ==================== */
+/* 聊天区：一张白纸——不铺灰底、不画外框，会话列表 / 聊天头部 / 输入区之间靠 hairline 分隔 */
 .chat-wrapper {
   display: flex;
   height: calc(100vh - 160px);
   min-height: 400px;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-lg);
   overflow: hidden;
-  background: var(--color-surface);
 }
 
 /* 左侧用户列表 */
@@ -1130,7 +1128,7 @@ useHead({
 }
 
 .chat-user-item:hover {
-  background: var(--color-surface-dim);
+  background: color-mix(in srgb, var(--color-ink) 3%, transparent);
 }
 
 .chat-user-item.active {
@@ -1156,7 +1154,7 @@ useHead({
   width: 10px;
   height: 10px;
   background: #52c41a;
-  border: 2px solid var(--color-surface);
+  border: 2px solid var(--color-paper);
   border-radius: 50%;
 }
 
@@ -1381,7 +1379,7 @@ useHead({
 }
 
 .chat-input-box {
-  background: var(--color-surface-dim);
+  background: var(--color-sunken);
   border-radius: var(--radius-md);
   padding: 10px 12px 8px;
 }
@@ -1435,7 +1433,7 @@ useHead({
 
 .emoji-btn:hover {
   color: var(--color-primary);
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
 }
 
 .emoji-trigger {
@@ -1445,7 +1443,7 @@ useHead({
 
 .emoji-picker {
   padding: 12px;
-  background: var(--color-surface);
+  background: transparent;
   border-radius: var(--radius-md);
   max-width: 300px;
   max-height: 280px;

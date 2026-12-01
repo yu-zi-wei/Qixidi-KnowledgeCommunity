@@ -8,12 +8,20 @@
 
 **设计优先**：所有样式开发必须遵循统一的设计系统，使用设计 token，禁止硬编码样式值。
 
-## 版面语言：一张纸（2026-11-02 定版；同日色温由宣纸暖调改为冷灰）
+## 版面语言：一张白纸（2026-11-02 定版；2026-11-27 由冷灰纸面改为纯白底）
 
-**整页一张冷灰纸面（`--color-page-bg` #f4f5f7 / 深色 #17171b），大面积内容容器一律透明**——不铺底色、不画边框/圆角/投影，半透明 blur 大面板已废弃（time-notes 首个迁移，其余页面照此）。层次只来自两处：
+**整页一张白纸（`--color-page-bg` #ffffff / 深色 #17171b 不变），大面积内容容器一律透明**——不铺底色、不画边框/圆角/投影，半透明 blur 大面板已废弃（time-notes 首个迁移，其余页面照此）。层次只来自三处：
 
 - **排版**：字号/字重对比（衬线大序号是视觉锚点，Playfair Display 自托管仅 0.1MB）、冷墨四阶浓淡（ink → ink-light → ink-muted → ink-faint）、细分隔线（hairline 是纸上的排版线，不是盒子轮廓）
 - **小面积点缀**：页签方块 / 标签 pill / hover 墨色浸染（`color-mix(in srgb, var(--color-ink) 2~4%, transparent)`，双主题同式；主色描边按钮类 hover 用 `color-mix(primary 16%)`）/ 输入控件纸片底
+- **白底出形**（浅色主题不存在「比页更白」的层级，靠变白出形一律无效）：
+  - 禁止卡片化（用户明确不喜欢）：不做「白底 + 边框 + 阴影」的卡片堆叠，大面积列表用透明行 + hairline 分行；只有小面积块才用浅灰底（`--color-surface` / `--color-sunken`，无边框无阴影）
+  - 浮层（弹层/下拉/抽屉/popover）用 `--color-paper` 白底，必须同时有 hairline 边框 + 阴影
+  - 通用阴影 token（`--shadow-sm/md`）是 2~6px 贴边影，白底上不可见；需要悬浮感的元素用大扩散低浓度投影（参考 `--shadow-nav-bar*`）
+  - 顶部导航胶囊与二级导航栏不出边线，靠 `--shadow-nav-bar*` 投影出形；二级导航吸顶贴合导航时降为浅灰底条（`--color-surface`，层级在导航之下），用 `--shadow-nav-bar-tuck` 把灰底伸到导航圆角背后衔接，导航自身样式不变——新增吸顶二级栏照 ContentTabBar 的 `.is-sticky` 写
+  - hover 一律墨色浸染或 `--color-surface-dim`，禁止用变白/变浅做反馈
+  - `--color-surface-warm` 只作整页级布局底色（与页底同值），禁止当嵌套块或 hover 底
+  - 创作者中心（`/admin`）同属一张白纸：侧栏透明 + 右侧 hairline，分区透明靠 hairline 分隔；列表为透明行 + hairline 分行，统计为 hairline 网格，按钮为描边按钮，不出任何卡片
 
 ---
 
@@ -30,12 +38,13 @@
 --color-ink-muted     /* 辅助文字 */
 --color-ink-faint     /* 占位/禁用文字 */
 
-/* 背景颜色（中性冷灰三级纸面：纸片最浅 → 纸页居中 → 纸桌最深；warm 是历史命名，实为冷灰） */
---color-page-bg       /* 整页纸面底（浅 #f4f5f7 / 深 #17171b） */
---color-surface       /* 纸片（最浅一级） */
---color-surface-warm  /* 纸页（居中一级，名遗留 warm 实为冷灰） */
---color-surface-dim   /* 纸桌（最深一级） */
---color-paper         /* 上浮白纸片（弹层/卡片叠纸） */
+/* 背景颜色（白纸 + 冷灰墨阶：卡片/凹陷面靠比页深一档出形；warm 是历史命名） */
+--color-page-bg       /* 整页纸面底（浅 #ffffff / 深 #17171b） */
+--color-surface       /* 浅灰卡：信息卡、面板、侧边栏分块 */
+--color-surface-warm  /* 整页级布局底色（= 页底色；名遗留 warm） */
+--color-surface-dim   /* hover / 标签胶囊 / 占位底 / 表头 */
+--color-paper         /* 上浮白纸片（弹层、下拉、抽屉；须配 hairline + 阴影） */
+--color-paper-cream   /* 纸色（第二主题色）：纸张的暖白（浅 #faf8f2 / 深 #221f1d） */
 --color-sunken        /* 凹陷面（输入控件底；hover 其上沾墨） */
 
 /* 边框颜色 */

@@ -189,7 +189,7 @@ const handleTabChange = (value: string) => {
 
 /* === 关注用户列表 === */
 .follow-users-card {
-  background: rgba(255, 255, 255, 0.4);
+  background: var(--card-bg);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-radius: var(--radius-md);

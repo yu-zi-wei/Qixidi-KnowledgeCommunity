@@ -79,17 +79,19 @@ onMounted(() => {
   transition: all 0.3s ease;
 }
 
+/* 吸顶贴合态：层级在导航之下——浅灰底条藏到导航圆角背后（与 ContentTabBar 同款，tuck 延伸见 main.css），
+   导航的吸顶影落在本条顶部形成前后层次；隐藏自身底边线 */
 .search-tabs.is-sticky {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-  border-radius: 0 0 12px 12px;
+  background: var(--color-surface);
+  border-bottom-color: transparent;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  box-shadow: var(--shadow-nav-bar-tuck), var(--shadow-nav-bar-sticky);
 }
 
 :root.dark .search-tabs.is-sticky {
-  background: rgba(13, 15, 17, 0.7);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  /* 深色底上投影弱：保留底部细线出形 + 原向下投影（tuck 延伸须一并带上） */
+  border-bottom-color: var(--color-border);
+  box-shadow: var(--shadow-nav-bar-tuck), 0 4px 20px rgba(0, 0, 0, 0.3);
 }
 
 .search-tab-item {
@@ -133,14 +135,19 @@ onMounted(() => {
     width: 100%;
     padding: 12px 16px;
     z-index: 90;
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-radius: 0 0 12px 12px;
+    /* 通栏固定条：恒为贴在通栏导航下方——同为浅灰底条（层级在导航之下），通栏无圆角不需要 tuck 延伸 */
+    background: var(--color-surface);
+    border-bottom-color: transparent;
+    box-shadow: var(--shadow-nav-bar-sticky);
+  }
+
+  /* 通栏条不出下沿圆角（须带 .is-sticky 压过上面的吸顶规则） */
+  .search-tabs.is-sticky {
+    border-radius: 0;
   }
 
   :root.dark .search-tabs {
-    background: rgba(13, 15, 17, 0.7);
+    border-bottom-color: var(--color-border);
   }
 
   .search-results {

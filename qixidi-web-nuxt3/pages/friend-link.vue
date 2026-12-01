@@ -52,16 +52,18 @@
           :href="link.linkUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="bm-card"
+          class="fl-card"
         >
           <div class="fl-card-avatar">
             <img v-if="link.linkAvatar" :src="link.linkAvatar" :alt="link.linkName" />
             <span v-else class="fl-card-avatar-placeholder">{{ link.linkName?.charAt(0) }}</span>
           </div>
           <div class="fl-card-body">
-            <h3 class="fl-card-name bm-card-name">{{ link.linkName }}</h3>
+            <h3 class="fl-card-name">{{ link.linkName }}</h3>
             <p class="fl-card-desc" v-if="link.linkIntro">{{ link.linkIntro }}</p>
           </div>
+          <!-- 外链角标：悬停时浮现 -->
+          <n-icon class="fl-card-arrow" size="16"><ArrowUpRight /></n-icon>
         </a>
       </div>
     </div>
@@ -71,6 +73,7 @@
 <script setup lang="ts">
 import ArticleDetail from '~/components/article/ArticleDetail.vue'
 import ArticleCommentSection from '~/components/article/CommentSection.vue'
+import { ArrowUpRight } from '@vicons/tabler'
 
 definePageMeta({ showTabBar: false })
 
@@ -194,19 +197,67 @@ watch(activeTab, (tab) => {
   padding: 80px 0;
 }
 
-/* 友链卡片网格（卡片形态走全局 .bm-card 书签条） */
+/* 友链条目：绿色胶囊卡——淡绿底 + 绿色边框线，左右两端纯圆角（半圆），不用投影。
+   配色与形状均为用户指定：绿 #4ad4a4、底色 #f8fdfc、两端半圆。
+   半圆端要求卡片不能太宽：列宽按 280px 起自动排布（宽屏三列、中等宽度两列、手机一列）。
+   边框 / 文字由绿色基色 color-mix 派生：边框 45%、文字压到与墨色各半（基色在白底上对比度只有 1.9:1，不能直接作文字色） */
 .fl-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px 16px;
+}
+
+.fl-card {
+  --fl-green: #4ad4a4;
+  --fl-card-bg: #f8fdfc;
+  --fl-green-ink: color-mix(in srgb, var(--fl-green) 50%, var(--color-ink));
+  position: relative;
+  display: flex;
+  align-items: center;
   gap: 16px;
+  padding: 18px 22px;
+  background: var(--fl-card-bg);
+  border: 1px solid color-mix(in srgb, var(--fl-green) 45%, transparent);
+  border-radius: var(--radius-full);
+  text-decoration: none;
+  transition: background-color var(--transition-base), border-color var(--transition-base);
+}
+
+/* 深色下底色换成绿色基色混入墨黑页底 */
+:root.dark .fl-card {
+  --fl-card-bg: color-mix(in srgb, var(--fl-green) 7%, var(--color-page-bg));
+}
+
+/* hover：绿意加深一档 */
+.fl-card:hover {
+  background: color-mix(in srgb, var(--fl-green) 14%, var(--color-page-bg));
+  border-color: color-mix(in srgb, var(--fl-green) 85%, transparent);
+}
+
+/* 外链角标贴在右端半圆的中轴上，悬停时浮现 */
+.fl-card-arrow {
+  position: absolute;
+  top: 50%;
+  right: 18px;
+  color: var(--fl-green-ink);
+  opacity: 0;
+  transform: translate(-4px, calc(-50% + 4px));
+  transition: opacity var(--transition-base), transform var(--transition-base);
+}
+
+.fl-card:hover .fl-card-arrow {
+  opacity: 1;
+  transform: translateY(-50%);
 }
 
 .fl-card-avatar {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   border-radius: var(--radius-full);
   overflow: hidden;
   flex-shrink: 0;
+  /* 头像描一圈同色系的绿线：浅色头像在浅绿卡面上不糊边 */
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--fl-green) 40%, transparent);
 }
 
 .fl-card-avatar img {
@@ -222,8 +273,8 @@ watch(activeTab, (tab) => {
   justify-content: center;
   width: 100%;
   height: 100%;
-  background: var(--color-primary-light);
-  color: var(--color-primary);
+  background: color-mix(in srgb, var(--fl-green) 20%, var(--color-page-bg));
+  color: var(--fl-green-ink);
   font-size: var(--text-lg);
   font-weight: 600;
 }
@@ -231,6 +282,8 @@ watch(activeTab, (tab) => {
 .fl-card-body {
   flex: 1;
   min-width: 0;
+  /* 给右端的外链角标让位，标题省略号不压在角标下 */
+  padding-right: 28px;
 }
 
 .fl-card-name {
@@ -241,24 +294,22 @@ watch(activeTab, (tab) => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: color var(--transition-fast);
+}
+
+.fl-card:hover .fl-card-name {
+  color: var(--fl-green-ink);
 }
 
 .fl-card-desc {
   font-size: var(--text-xs);
   color: var(--color-ink-muted);
-  margin: 4px 0 0;
-  line-height: var(--leading-relaxed);
+  margin: 6px 0 0;
+  line-height: var(--leading-normal);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-@media (max-width: 768px) {
-  .fl-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
 }
 
 @media (max-width: 768px) {
