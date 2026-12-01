@@ -11,7 +11,9 @@
         <span>站点数据</span>
       </div>
       <div class="stats-grid">
+        <!-- 可点击跳转的卡片带右上角 ↗ 角标（stat-link-mark）；不能点的卡片不加、也不做悬停反应 -->
         <NuxtLink to="/users" class="stat-cell stat-link" style="--accent: #3b82f6">
+          <ArrowUpRight class="stat-link-mark" />
           <span class="stat-num">{{ siteStatsData.userCount }}</span>
           <span class="stat-label">用户</span>
         </NuxtLink>
@@ -20,14 +22,17 @@
           <span class="stat-label">文章</span>
         </div>
         <NuxtLink to="/time-notes" class="stat-cell stat-link" style="--accent: #f59e0b">
+          <ArrowUpRight class="stat-link-mark" />
           <span class="stat-num">{{ siteStatsData.timeNotesCount }}</span>
           <span class="stat-label">小记</span>
         </NuxtLink>
         <NuxtLink to="/reading-essays" class="stat-cell stat-link" style="--accent: #10b981">
+          <ArrowUpRight class="stat-link-mark" />
           <span class="stat-num">{{ siteStatsData.dictumCount }}</span>
           <span class="stat-label">随笔</span>
         </NuxtLink>
         <NuxtLink to="/label" class="stat-cell stat-link" style="--accent: #ec4899">
+          <ArrowUpRight class="stat-link-mark" />
           <span class="stat-num">{{ siteStatsData.labelCount }}</span>
           <span class="stat-label">标签</span>
         </NuxtLink>
@@ -125,6 +130,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { ArrowUpRight } from '@vicons/tabler'
 
 const siteApi = useSiteApi()
 const articleApi = useArticleApi()
@@ -375,13 +381,31 @@ const runningRemainDays = computed(() => {
   background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
-.stat-cell:hover {
+/* 悬停加深只给可点击的卡片：不能点的卡片没有跳转，不该有悬停反应 */
+.stat-link:hover {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .stat-link {
   text-decoration: none;
   cursor: pointer;
+}
+
+/* ↗ 角标：贴在卡片右上角，颜色跟随卡片底色；平时半透明，悬停时提亮并向外轻移 */
+.stat-link-mark {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 12px;
+  height: 12px;
+  color: var(--accent);
+  opacity: 0.5;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.stat-link:hover .stat-link-mark {
+  opacity: 1;
+  transform: translate(1px, -1px);
 }
 
 .stat-num {
