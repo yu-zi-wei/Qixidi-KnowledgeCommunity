@@ -1,6 +1,6 @@
 <template>
   <div class="admin-dashboard">
-    <!-- 统计卡片：圆角色卡（图标在左、数字与标签在右），每张一套渐变配色 -->
+    <!-- 统计卡片：圆角色卡（图标在左、数字与标签在右），每张一套渐变配色，色块向卡面晕开一圈同色柔光 -->
     <section class="stats-grid">
       <div v-for="stat in stats" :key="stat.key" class="stat-cell" :class="`theme-${stat.theme}`">
         <div class="stat-icon">
@@ -187,24 +187,53 @@ const commentValues = computed(() => toAlignedValues(toDailyMap(interactTrendDat
 
 /* ==================== 统计卡片 ==================== */
 .stats-grid {
+  /* 数据卡局部造型值（仅本页使用，不提升为全局 token；窄屏在下方媒体查询里整体改小） */
+  --stat-pad-x: var(--space-4);
+  --stat-card-radius: 14px;
+  --stat-icon-size: 48px;
+  --stat-icon-radius: 15px;
+  --stat-glyph-size: 22px;
+  /* 数值字号介于 --text-2xl(23px) 与 --text-3xl(29px) 之间：五列时数值可用宽约 75px，
+     最坏情况「100.5w」在 26px 下占约 70px，再大就放不下 */
+  --stat-value-size: 26px;
+
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: var(--space-4);
 }
 
-/* 圆角数据卡（图标在左、数字与标签在右）：灰色底 + hairline + 轻投影，hover 墨染。
-   彩色只出现在图标块的渐变上（.theme-* 的 --c1 / --c2），卡片本身不着色 */
+/* 圆角数据卡（图标在左、数字与标签在右）：只有灰色底，不出边框也不出投影（投影只给图标块），hover 墨染。
+   彩色只出现在图标块的渐变上（.theme-* 的 --c1 / --c2）及它向卡面晕开的柔光（::before），卡片本身不着色 */
 .stat-cell {
+  position: relative;
+  /* 晕光裁在圆角卡内；isolation 让 ::before 的负 z-index 只相对本卡——压在卡底之上、内容之下 */
+  overflow: hidden;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  /* 横向内边距 16px：五列时每卡内容宽约 133px，图标 48 + 间距 12 后给数值留约 73px，容得下「100.5w」这类五位数缩写 */
-  padding: 20px var(--space-4);
+  padding: var(--space-5) var(--stat-pad-x);
   background: var(--color-surface);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  border-radius: var(--stat-card-radius);
   transition: background-color var(--transition-base);
+}
+
+/* 晕光：以色块为圆心晕开一圈同色柔光，让色块与灰卡产生关系 */
+.stat-cell::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  /* 横向居中于色块：晕光比色块每侧宽 6px */
+  left: calc(var(--stat-pad-x) - 6px);
+  top: 50%;
+  width: calc(var(--stat-icon-size) + 12px);
+  height: calc(var(--stat-icon-size) + 12px);
+  transform: translateY(-50%);
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--c1), var(--c2));
+  opacity: 0.3;
+  filter: blur(18px);
+  pointer-events: none;
 }
 
 /* 十套渐变配色（沿用改版前的图标渐变色） */
@@ -264,22 +293,34 @@ const commentValues = computed(() => toAlignedValues(toDailyMap(interactTrendDat
 }
 
 .stat-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-lg);
+  width: var(--stat-icon-size);
+  height: var(--stat-icon-size);
+  border-radius: var(--stat-icon-radius);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   color: #fff;
   background: linear-gradient(135deg, var(--c1) 0%, var(--c2) 100%);
-  /* 轻投影：让渐变块在灰底上立起来（中性色，不带颜色） */
-  box-shadow: var(--shadow-md);
+  /* 体积感：顶部 1px 高光 + 右下淡影（渐变浅色一端托住白图标）；下方换成同色柔影——
+     中性灰影压在饱和色块下会显脏。色块不随主题变（渐变、白图标均为固定色），黑白半透明同理 */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset -5px -5px 10px -5px rgba(0, 0, 0, 0.14),
+    0 5px 10px -6px color-mix(in srgb, var(--c2) 85%, transparent);
+}
+
+/* n-icon 外壳与 svg 同为 1em，由 font-size 统一驱动：外壳若仍是继承的 17px 而装 22px 的 svg，
+   svg 会从外壳左上角溢出，图标在色块里偏右下 2.5px */
+.stat-icon :deep(.n-icon) {
+  font-size: var(--stat-glyph-size);
 }
 
 .stat-icon :deep(svg) {
-  width: 22px;
-  height: 22px;
+  width: 1em;
+  height: 1em;
+  /* 浅色渐变端（黄/青/薄荷）上的白描边图标靠这层细影才立得住 */
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18));
 }
 
 /* 随笔是浅桃色渐变，白色图标压不住，用深灰（沿用旧版） */
@@ -294,18 +335,22 @@ const commentValues = computed(() => toAlignedValues(toDailyMap(interactTrendDat
 /* 数字用衬线体做视觉锚点（与门户排行序号、用户统计同源），粗体压得住卡片 */
 .stat-value {
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
+  font-size: var(--stat-value-size);
   font-weight: 700;
   color: var(--color-ink);
-  line-height: 1.2;
+  /* 行高收紧：数值行 + 标签行合计不超过图标块高度（48px），文字块上下沿与色块对齐 */
+  line-height: 1.1;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 
 .stat-label {
   font-size: var(--text-xs);
   font-weight: 500;
+  line-height: var(--leading-tight);
+  letter-spacing: 0.02em;
   color: var(--color-ink-light);
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 /* ==================== 快捷创作入口 ==================== */
@@ -420,6 +465,9 @@ const commentValues = computed(() => toAlignedValues(toDailyMap(interactTrendDat
   .stats-grid {
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
     gap: var(--space-3);
+    --stat-pad-x: var(--space-3);
+    --stat-icon-size: 36px;
+    --stat-glyph-size: 18px;
   }
 
   .insight-section {
@@ -436,20 +484,10 @@ const commentValues = computed(() => toAlignedValues(toDailyMap(interactTrendDat
   }
 
   .stat-cell {
-    padding: 14px 12px;
+    padding: 14px var(--stat-pad-x);
   }
 
-  /* 窄屏卡片很窄：图标与数字同步缩小，避免挤出卡片 */
-  .stat-icon {
-    width: 36px;
-    height: 36px;
-  }
-
-  .stat-icon :deep(svg) {
-    width: 18px;
-    height: 18px;
-  }
-
+  /* 窄屏卡片很窄：数字同步缩小，避免挤出卡片（图标块、图标、晕光随上方变量一起缩小） */
   .stat-value {
     font-size: var(--text-xl);
   }
