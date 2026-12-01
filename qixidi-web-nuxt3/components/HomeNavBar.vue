@@ -55,7 +55,10 @@
           <div v-if="showDropdown" class="search-dropdown">
             <div class="search-dropdown-content">
               <div v-if="searchHistory.length > 0" class="search-history-section">
-                <div class="search-history-title">搜索历史</div>
+                <div class="search-history-title">
+                  <n-icon size="14"><History /></n-icon>
+                  <span>搜索历史</span>
+                </div>
                 <div class="search-history-tags">
                   <NuxtLink
                     v-for="item in searchHistory"
@@ -69,6 +72,7 @@
                 </div>
               </div>
               <div v-else class="search-history-empty">
+                <n-icon size="20"><History /></n-icon>
                 <span>暂无搜索历史</span>
               </div>
             </div>
@@ -278,7 +282,7 @@
 <script setup lang="ts">
 import type { Navigation } from '~/types'
 import type { UserCensusCount } from '~/types'
-import { FileText, Notebook, News, Dashboard, User, Settings, Logout, Clock } from '@vicons/tabler'
+import { FileText, Notebook, News, Dashboard, User, Settings, Logout, Clock, History } from '@vicons/tabler'
 import { useEssayDrawerStore } from '~/stores/essayDrawer'
 
 const { siteName } = useRuntimeConfig().public
@@ -537,9 +541,9 @@ const { isSticky } = useStickyScroll('.home-nav-bar', 0)
   transition: border-radius 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* 吸顶：收窄圆角 + 加重投影（有无二级栏贴合都一样；贴合时投影落在二级栏顶部形成前后层次） */
+/* 吸顶：圆角收窄到 8px + 加重投影（有无二级栏贴合都一样；贴合时投影落在二级栏顶部形成前后层次） */
 .home-nav-bar.is-sticky {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-nav-bar-sticky);
 }
 
@@ -562,15 +566,16 @@ const { isSticky } = useStickyScroll('.home-nav-bar', 0)
 .search-input { flex: 1; border: none; background: transparent; outline: none; font-size: 15px; color: var(--color-ink); min-width: 0; }
 .search-input::placeholder { color: var(--color-ink-faint); }
 
-/* 搜索下拉 */
+/* 搜索下拉：实色纸面（半透明底会透出底下的页面文字），hairline + 柔投影出浮起感 */
 .search-dropdown { position: absolute; top: calc(100% + 8px); left: 0; z-index: 100; min-width: 280px; }
-.search-dropdown-content { background: var(--color-dropdown-bg); backdrop-filter: blur(10px); border-radius: 12px; border: 1px solid var(--color-border-light); box-shadow: var(--shadow-lg); padding: 16px; }
-.search-history-section { display: flex; flex-direction: column; gap: 12px; }
-.search-history-title { font-size: 14px; font-weight: 600; color: var(--color-ink-muted); }
-.search-history-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.history-tag { padding: 6px 12px; font-size: 14px; color: var(--color-ink-light); background: var(--color-surface-dim); border: 1px solid var(--color-border-light); border-radius: var(--radius-md); cursor: pointer; text-decoration: none; }
-.history-tag:hover { color: var(--color-primary); background: var(--color-primary-light); border-color: var(--color-primary); }
-.search-history-empty { padding: 24px; text-align: center; color: var(--color-ink-muted); font-size: 14px; }
+.search-dropdown-content { background: var(--color-paper); border-radius: var(--radius-lg); border: 1px solid var(--color-border-light); box-shadow: var(--shadow-nav-bar); padding: var(--space-4); }
+.search-history-section { display: flex; flex-direction: column; gap: var(--space-3); }
+.search-history-title { display: flex; align-items: center; gap: 6px; font-size: var(--text-xs); font-weight: 500; color: var(--color-ink-muted); }
+.search-history-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+/* 历史词条：无边框的轻盈胶囊，底色是品牌墨蓝的极淡浸染；hover 加深一档 */
+.history-tag { max-width: 100%; padding: var(--space-1) var(--space-3); font-size: var(--text-xs); line-height: var(--leading-normal); color: var(--color-ink-light); background: color-mix(in srgb, var(--color-primary) 7%, transparent); border-radius: var(--radius-full); cursor: pointer; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background-color var(--transition-fast), color var(--transition-fast); }
+.history-tag:hover { color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 14%, transparent); }
+.search-history-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-5) var(--space-6); color: var(--color-ink-faint); font-size: var(--text-xs); }
 
 /* 导航菜单 */
 .nav-menu { display: flex; align-items: center; gap: 2px; }
