@@ -23,7 +23,7 @@
           <img :src="item.cover" :alt="item.specialName" />
         </div>
         <div class="special-card-cover special-card-placeholder" v-else>
-          <n-icon size="28"><Folder /></n-icon>
+          <CommonGroupCoverIcon />
         </div>
         <div class="special-card-body">
           <h3 class="special-card-name">{{ item.specialName }}</h3>
@@ -46,7 +46,7 @@
 </template>
 
 <script setup lang="ts">
-import { Folder, FileText, Calendar } from '@vicons/tabler'
+import { FileText, Calendar } from '@vicons/tabler'
 import { formatTime, getFullDateTime } from '~/utils/formatTime'
 
 definePageMeta({ layout: 'user-home' })

@@ -52,7 +52,7 @@
             >
               <!-- 收藏夹图标 -->
               <div class="collection-icon">
-                <n-icon size="28"><Folder /></n-icon>
+                <CommonGroupCoverIcon />
               </div>
 
               <!-- 收藏夹信息 -->
@@ -140,7 +140,7 @@
 </template>
 
 <script setup lang="ts">
-import { Plus, Folder, FileText, Calendar, Search } from '@vicons/tabler'
+import { Plus, FileText, Calendar, Search } from '@vicons/tabler'
 import type { FormInst, FormRules } from 'naive-ui'
 import type { CollectionItem } from '~/types'
 

@@ -15,7 +15,7 @@
             <img :src="specialData.cover" :alt="specialData.specialName" />
           </div>
           <div class="sp-cover sp-cover-placeholder" v-else>
-            <n-icon size="36"><Folder /></n-icon>
+            <CommonGroupCoverIcon :size="36" />
           </div>
           <div class="sp-header-info">
             <h1 class="sp-name">{{ specialData.specialName }}</h1>
@@ -90,7 +90,7 @@
 </template>
 
 <script setup lang="ts">
-import { Folder, FileText, Calendar, User, Eye, Heart, MessageCircle, Search } from '@vicons/tabler'
+import { FileText, Calendar, User, Eye, Heart, MessageCircle, Search } from '@vicons/tabler'
 import { formatTime, getFullDateTime } from '~/utils/formatTime'
 
 definePageMeta({ layout: 'blank' })

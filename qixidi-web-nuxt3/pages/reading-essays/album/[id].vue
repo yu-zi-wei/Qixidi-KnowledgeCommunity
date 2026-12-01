@@ -20,7 +20,7 @@
             <img :src="albumData.cover" :alt="albumData.name" />
           </div>
           <div class="header-cover cover-placeholder" v-else>
-            <n-icon size="36"><Folder /></n-icon>
+            <CommonGroupCoverIcon :size="36" />
           </div>
           <div class="header-info">
             <h1 class="album-name">{{ albumData.name }}</h1>
@@ -112,7 +112,7 @@
 </template>
 
 <script setup lang="ts">
-import { Folder, FileText, Calendar, MessageCircle } from '@vicons/tabler'
+import { FileText, Calendar, MessageCircle } from '@vicons/tabler'
 import type { ReadingEssaysAlbum, ReadingEssaysInfo } from '~/types'
 
 definePageMeta({ layout: 'blank' })

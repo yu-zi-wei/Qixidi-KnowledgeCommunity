@@ -20,7 +20,7 @@
           class="collection-card"
         >
           <div class="collection-card-icon">
-            <n-icon size="28"><Folder /></n-icon>
+            <CommonGroupCoverIcon />
           </div>
           <div class="collection-card-body">
             <h3 class="collection-card-name">{{ item.collectionName }}</h3>
@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { Folder, FileText, Calendar } from '@vicons/tabler'
+import { FileText, Calendar } from '@vicons/tabler'
 import { formatTime, getFullDateTime } from '~/utils/formatTime'
 
 definePageMeta({ layout: 'user-home' })

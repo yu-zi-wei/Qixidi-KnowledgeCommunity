@@ -51,7 +51,7 @@
               <img :src="album.cover" :alt="album.name" />
             </div>
             <div class="album-cover cover-placeholder" v-else>
-              <n-icon size="28"><Folder /></n-icon>
+              <CommonGroupCoverIcon />
             </div>
 
             <!-- 信息 -->
@@ -167,7 +167,7 @@
 </template>
 
 <script setup lang="ts">
-import { Plus, Folder, FileText, Calendar, CloudUpload, X, Search, Upload } from '@vicons/tabler'
+import { Plus, FileText, Calendar, CloudUpload, X, Search, Upload } from '@vicons/tabler'
 import type { FormInst, FormRules, UploadCustomRequestOptions } from 'naive-ui'
 import type { ReadingEssaysAlbum } from '~/types'
 

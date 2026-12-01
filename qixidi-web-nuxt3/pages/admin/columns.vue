@@ -55,7 +55,7 @@
               <img :src="special.cover" :alt="special.specialName" />
             </div>
             <div class="special-cover cover-placeholder" v-else>
-              <n-icon size="28"><Folder /></n-icon>
+              <CommonGroupCoverIcon />
             </div>
 
             <!-- 专辑信息 -->
@@ -184,7 +184,7 @@
 </template>
 
 <script setup lang="ts">
-import { Plus, Folder, FileText, CloudUpload, X, Calendar, Search, Upload } from '@vicons/tabler'
+import { Plus, FileText, CloudUpload, X, Calendar, Search, Upload } from '@vicons/tabler'
 import type { FormInst, FormRules, UploadCustomRequestOptions } from 'naive-ui'
 import type { AdminSpecialItem } from '~/types'
 
