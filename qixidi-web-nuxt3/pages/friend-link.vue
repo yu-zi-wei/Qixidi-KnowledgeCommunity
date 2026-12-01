@@ -60,7 +60,8 @@
           </div>
           <div class="fl-card-body">
             <h3 class="fl-card-name">{{ link.linkName }}</h3>
-            <p class="fl-card-desc" v-if="link.linkIntro">{{ link.linkIntro }}</p>
+            <!-- 描述只展示一行，超出省略；完整内容放在 title 里悬停可见 -->
+            <p class="fl-card-desc text-ellipsis" v-if="link.linkIntro" :title="link.linkIntro">{{ link.linkIntro }}</p>
           </div>
           <!-- 外链角标：悬停时浮现 -->
           <n-icon class="fl-card-arrow" size="16"><ArrowUpRight /></n-icon>
@@ -197,41 +198,47 @@ watch(activeTab, (tab) => {
   padding: 80px 0;
 }
 
-/* 友链条目：绿色胶囊卡——淡绿底 + 绿色边框线，左右两端纯圆角（半圆），不用投影。
-   配色与形状均为用户指定：绿 #4ad4a4、底色 #f8fdfc、两端半圆。
-   半圆端要求卡片不能太宽：列宽按 280px 起自动排布（宽屏三列、中等宽度两列、手机一列）。
-   边框 / 文字由绿色基色 color-mix 派生：边框 45%、文字压到与墨色各半（基色在白底上对比度只有 1.9:1，不能直接作文字色） */
+/* 友链条目：墨蓝胶囊——品牌墨蓝淡染的底 + 墨蓝细线，左右两端纯圆角（半圆），不出投影。 */
 .fl-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 14px 16px;
+  /* 两列等宽靠左排，每列最长 420px（胶囊卡不宜太长），列间隔比行间隔宽一档，两列读起来是分开的两组。
+     minmax(0, …) 让长标题在列内省略，不撑开挤压相邻列 */
+  grid-template-columns: repeat(2, minmax(0, 420px));
+  gap: 14px var(--space-8);
 }
 
 .fl-card {
-  --fl-green: #4ad4a4;
-  --fl-card-bg: #f8fdfc;
-  --fl-green-ink: color-mix(in srgb, var(--fl-green) 50%, var(--color-ink));
+  /* 墨蓝的染度：深色底上要比浅色多染几档才显色，深色主题只覆盖这组数值 */
+  --fl-tint: 7%;
+  --fl-line: 32%;
+  --fl-tint-hover: 14%;
+  --fl-line-hover: 60%;
+  --fl-ring: 28%;
+
   position: relative;
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 18px 22px;
-  background: var(--fl-card-bg);
-  border: 1px solid color-mix(in srgb, var(--fl-green) 45%, transparent);
+  background: color-mix(in srgb, var(--color-primary) var(--fl-tint), var(--color-page-bg));
+  border: 1px solid color-mix(in srgb, var(--color-primary) var(--fl-line), transparent);
   border-radius: var(--radius-full);
   text-decoration: none;
   transition: background-color var(--transition-base), border-color var(--transition-base);
 }
 
-/* 深色下底色换成绿色基色混入墨黑页底 */
 :root.dark .fl-card {
-  --fl-card-bg: color-mix(in srgb, var(--fl-green) 7%, var(--color-page-bg));
+  --fl-tint: 9%;
+  --fl-line: 45%;
+  --fl-tint-hover: 18%;
+  --fl-line-hover: 85%;
+  --fl-ring: 45%;
 }
 
-/* hover：绿意加深一档 */
+/* hover：墨蓝多染一档（卡底与边线同步加深） */
 .fl-card:hover {
-  background: color-mix(in srgb, var(--fl-green) 14%, var(--color-page-bg));
-  border-color: color-mix(in srgb, var(--fl-green) 85%, transparent);
+  background: color-mix(in srgb, var(--color-primary) var(--fl-tint-hover), var(--color-page-bg));
+  border-color: color-mix(in srgb, var(--color-primary) var(--fl-line-hover), transparent);
 }
 
 /* 外链角标贴在右端半圆的中轴上，悬停时浮现 */
@@ -239,7 +246,7 @@ watch(activeTab, (tab) => {
   position: absolute;
   top: 50%;
   right: 18px;
-  color: var(--fl-green-ink);
+  color: var(--color-primary);
   opacity: 0;
   transform: translate(-4px, calc(-50% + 4px));
   transition: opacity var(--transition-base), transform var(--transition-base);
@@ -256,8 +263,8 @@ watch(activeTab, (tab) => {
   border-radius: var(--radius-full);
   overflow: hidden;
   flex-shrink: 0;
-  /* 头像描一圈同色系的绿线：浅色头像在浅绿卡面上不糊边 */
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--fl-green) 40%, transparent);
+  /* 头像描一圈同色系的墨蓝线：浅色头像在淡蓝卡面上不糊边 */
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) var(--fl-ring), transparent);
 }
 
 .fl-card-avatar img {
@@ -273,8 +280,8 @@ watch(activeTab, (tab) => {
   justify-content: center;
   width: 100%;
   height: 100%;
-  background: color-mix(in srgb, var(--fl-green) 20%, var(--color-page-bg));
-  color: var(--fl-green-ink);
+  background: color-mix(in srgb, var(--color-primary) 16%, var(--color-page-bg));
+  color: var(--color-primary);
   font-size: var(--text-lg);
   font-weight: 600;
 }
@@ -298,7 +305,7 @@ watch(activeTab, (tab) => {
 }
 
 .fl-card:hover .fl-card-name {
-  color: var(--fl-green-ink);
+  color: var(--color-primary);
 }
 
 .fl-card-desc {
@@ -306,10 +313,13 @@ watch(activeTab, (tab) => {
   color: var(--color-ink-muted);
   margin: 6px 0 0;
   line-height: var(--leading-normal);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+}
+
+/* 两列时每张卡不小于原来的最小列宽 280px：侧栏约占 312px，视口到 904px 时内容区 592px 刚好放下两张（含 32px 列间隔），再窄退回单列 */
+@media (max-width: 903px) {
+  .fl-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 768px) {
