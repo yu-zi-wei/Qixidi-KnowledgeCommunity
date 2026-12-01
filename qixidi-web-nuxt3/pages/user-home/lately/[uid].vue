@@ -7,37 +7,47 @@
 
     <!-- 空状态 -->
     <div v-else-if="!historyList.length" class="empty-state">
-      <CommonEmptyState description="暂无浏览记录" />
+      <CommonEmptyState description="暂无动态" />
     </div>
 
-    <!-- 列表 -->
+    <!-- 动态时间线：左侧一条竖向时间轴，日期与每条动态都挂在这条轴上 -->
     <template v-else>
       <div class="history-list">
-        <NuxtLink
-          v-for="item in historyList"
-          :key="item.id"
-          :to="getTargetLink(item)"
-          class="history-item"
-          @click="handleClick(item)"
-        >
-          <div class="item-info">
-            <div class="item-title-row">
-              <span class="item-action-badge" :class="getActionClass(item.actionType)">
-                {{ getActionName(item.actionType) }}
+        <div class="lately-timeline">
+          <section v-for="group in historyGroups" :key="group.key" class="lately-day">
+            <h3 class="lately-day-title">{{ group.label }}</h3>
+
+            <NuxtLink
+              v-for="item in group.items"
+              :key="item.id"
+              :to="getTargetLink(item)"
+              class="lately-activity"
+              @click="handleClick(item)"
+            >
+              <!-- 节点：这条动态由什么行为产生 -->
+              <span class="lately-node" :class="getActionClass(item.actionType)">
+                <n-icon size="13">
+                  <component :is="getActionIcon(item.actionType)" />
+                </n-icon>
               </span>
-              <h3 class="item-title">{{ item.targetTitle }}</h3>
-              <span class="item-type-badge" :class="getTypeClass(item.targetType)">
-                {{ getTypeName(item.targetType) }}
-              </span>
-            </div>
-            <!-- 评论内容快照：评论删除后仍保留当时评的内容 -->
-            <p v-if="item.content" class="item-comment-snapshot">{{ item.content }}</p>
-            <span class="item-time" :title="getFullDateTime(item.createTime)">
-              {{ formatTime(item.createTime) }}
-            </span>
-          </div>
-          <n-icon class="item-arrow"><ArrowRight /></n-icon>
-        </NuxtLink>
+
+              <div class="lately-main">
+                <div class="lately-body">
+                  <div class="lately-head">
+                    <span class="lately-action">{{ getActionText(item) }}</span>
+                    <span class="lately-time" :title="getFullDateTime(item.createTime)">
+                      {{ formatTime(item.createTime) }}
+                    </span>
+                  </div>
+                  <h4 class="lately-title">{{ item.targetTitle }}</h4>
+                  <!-- 评论内容快照：评论删除后仍保留当时评的内容 -->
+                  <p v-if="item.content" class="lately-quote">{{ item.content }}</p>
+                </div>
+                <n-icon class="lately-arrow"><ArrowRight /></n-icon>
+              </div>
+            </NuxtLink>
+          </section>
+        </div>
       </div>
 
       <!-- 分页 -->
@@ -55,7 +65,8 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowRight } from '@vicons/tabler'
+import { ArrowRight, Eye, Heart, MessageCircle } from '@vicons/tabler'
+import type { Component } from 'vue'
 import type { BrowsingHistoryVo } from '~/composables/useBrowsingHistoryApi'
 
 definePageMeta({ layout: 'user-home' })
@@ -94,6 +105,27 @@ watch(() => authStore.isLoggedIn, (val) => {
 const historyList = computed(() => pageData.value?.rows || [])
 const total = computed(() => pageData.value?.total || 0)
 
+interface HistoryGroup {
+  key: string
+  label: string
+  items: BrowsingHistoryVo[]
+}
+
+// 按天分段（列表本身按时间倒序，相邻同一天的记录归到一组）
+const historyGroups = computed<HistoryGroup[]>(() => {
+  const groups: HistoryGroup[] = []
+  for (const item of historyList.value) {
+    const key = getDayKey(item.createTime)
+    const last = groups[groups.length - 1]
+    if (last && last.key === key) {
+      last.items.push(item)
+    } else {
+      groups.push({ key, label: formatDayLabel(item.createTime), items: [item] })
+    }
+  }
+  return groups
+})
+
 // 点击时保存当前状态，返回后可恢复
 const handleClick = (item: BrowsingHistoryVo) => {
   if (import.meta.client) {
@@ -127,13 +159,14 @@ const getTypeName = (type: number) => {
   return type === 1 ? '文章' : type === 2 ? '小记' : type === 3 ? '随笔' : '内容'
 }
 
-const getTypeClass = (type: number) => {
-  return type === 1 ? 'type-article' : type === 2 ? 'type-note' : type === 3 ? 'type-dictum' : 'type-post'
+// 行为（点赞/评论会覆盖此前的阅读记录）：动态读起来是一句话，如「评论了小记」「赞了文章」
+const getActionText = (item: BrowsingHistoryVo) => {
+  const verb = item.actionType === 2 ? '赞' : item.actionType === 3 ? '评论' : '阅读'
+  return `${verb}了${getTypeName(item.targetType)}`
 }
 
-// 行为徽标：这条足迹由什么行为产生（点赞/评论会覆盖此前的阅读记录）
-const getActionName = (action: number) => {
-  return action === 2 ? '赞过' : action === 3 ? '评论过' : '阅读'
+const getActionIcon = (action: number): Component => {
+  return action === 2 ? Heart : action === 3 ? MessageCircle : Eye
 }
 
 const getActionClass = (action: number) => {
@@ -166,35 +199,152 @@ const getActionClass = (action: number) => {
   padding-bottom: 12px;
 }
 
-.history-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border-radius: var(--radius-md);
+/* ==================== 动态时间线 ==================== */
+/* 时间轴本体：一条竖向细线，日期与每条动态的节点都落在这条线上 */
+.lately-timeline {
+  position: relative;
+  padding: var(--space-2) 0 var(--space-4);
+}
+
+.lately-timeline::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 10px;
+  width: 1px;
+  background: var(--color-border-light);
+}
+
+.lately-day + .lately-day {
+  margin-top: var(--space-4);
+}
+
+/* 日期：空心圆环挂在轴上 */
+.lately-day-title {
+  position: relative;
+  margin: 0 0 var(--space-1);
+  padding: var(--space-1) 0 var(--space-1) 40px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: var(--leading-normal);
+  color: var(--color-ink-light);
+}
+
+.lately-day-title::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-page-bg);
+}
+
+.lately-activity {
+  position: relative;
+  display: block;
+  padding-left: 40px;
   cursor: pointer;
   text-decoration: none;
-  transition: background var(--transition-base);
 }
 
-/* 条目间细分隔线（纸上排版线） */
-.history-item + .history-item {
-  border-top: 1px solid var(--color-border-light);
-}
-
-.history-item:hover {
-  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
-}
-
-.item-title-row {
+/* 节点：行为图标。外圈用页面底色把时间轴隔开一圈 */
+.lately-node {
+  position: absolute;
+  left: 0;
+  top: 7px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 3px var(--color-page-bg);
+}
+
+.action-read {
+  background: var(--color-surface-dim);
+  color: var(--color-ink-muted);
+}
+
+.action-like {
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+  color: var(--color-danger);
+}
+
+.action-comment {
+  background: color-mix(in srgb, var(--tag-teal) 14%, transparent);
+  color: var(--tag-teal);
+}
+
+/* 内容区在时间轴右侧；hover 墨染只落在这一块，不盖住时间轴 */
+.lately-main {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  transition: background-color var(--transition-base);
+}
+
+.lately-activity:hover .lately-main {
+  background: color-mix(in srgb, var(--color-ink) 3%, transparent);
+}
+
+.lately-body {
+  flex: 1;
   min-width: 0;
 }
 
-/* 评论内容快照：引用式一行截断，淡墨 */
-.item-comment-snapshot {
+.lately-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
+.lately-action {
+  flex-shrink: 0;
+  font-weight: 500;
+  color: var(--color-ink-light);
+}
+
+.lately-time {
+  min-width: 0;
+  white-space: nowrap;
+  color: var(--color-ink-faint);
+}
+
+.lately-time::before {
+  content: '·';
+  margin-right: var(--space-2);
+}
+
+.lately-title {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--leading-normal);
+  color: var(--color-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--transition-fast);
+}
+
+.lately-activity:hover .lately-title {
+  color: var(--color-primary);
+}
+
+/* 评论内容快照：引用式一行截断，淡墨。前置引号标明这是当时评论的原话 */
+.lately-quote {
   margin: 2px 0 0;
   font-size: var(--text-xs);
   line-height: var(--leading-normal);
@@ -204,85 +354,19 @@ const getActionClass = (action: number) => {
   white-space: nowrap;
 }
 
-.item-type-badge {
+.lately-quote::before {
+  content: '“';
+}
+
+.lately-arrow {
   flex-shrink: 0;
-  padding: 1px 8px;
-  font-size: 11px;
-  font-weight: 500;
-  border-radius: var(--radius-full);
+  margin-top: 3px;
+  color: var(--color-ink-faint);
+  transition: color var(--transition-fast);
 }
 
-/* 行为徽标（阅读/赞过/评论过）：与类型徽标同形，色相区分 */
-.item-action-badge {
-  flex-shrink: 0;
-  padding: 1px 8px;
-  font-size: 11px;
-  font-weight: 500;
-  border-radius: var(--radius-full);
-}
-
-.action-read {
-  background: var(--color-surface-dim);
-  color: var(--color-ink-muted);
-}
-
-.action-like {
-  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
-  color: var(--color-danger);
-}
-
-.action-comment {
-  background: color-mix(in srgb, var(--tag-teal) 13%, transparent);
-  color: var(--tag-teal);
-}
-
-.type-article {
-  background: var(--color-primary-light);
+.lately-activity:hover .lately-arrow {
   color: var(--color-primary);
-}
-
-.type-note {
-  background: color-mix(in srgb, var(--tag-green) 13%, transparent);
-  color: var(--tag-green);
-}
-
-.type-dictum {
-  background: color-mix(in srgb, var(--tag-amber) 13%, transparent);
-  color: var(--tag-amber);
-}
-
-.type-post {
-  background: var(--color-surface-dim);
-  color: var(--color-ink-muted);
-}
-
-.item-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.item-title {
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--color-ink);
-  margin: 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.item-time {
-  font-size: var(--text-xs);
-  color: var(--color-ink-faint);
-}
-
-.item-arrow {
-  flex-shrink: 0;
-  color: var(--color-ink-faint);
 }
 
 .pagination {

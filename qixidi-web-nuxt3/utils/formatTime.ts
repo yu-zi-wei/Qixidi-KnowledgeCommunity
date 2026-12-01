@@ -82,3 +82,33 @@ export const formatYear = (dateStr: string): string => {
   const date = new Date(dateStr)
   return String(date.getFullYear())
 }
+
+/**
+ * 日期分组键（本地时区的 yyyy-MM-dd）：动态流按天分段时用来判断两条记录是否同一天
+ * @param dateStr - 日期字符串
+ * @returns yyyy-MM-dd
+ */
+export const getDayKey = (dateStr: string): string => {
+  if (!dateStr) return ''
+  const date = new Date(dateStr)
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${m}-${d}`
+}
+
+/**
+ * 日期分组的展示标签：今天 / 昨天 / M月D日（跨年时带年份）
+ * @param dateStr - 日期字符串
+ * @returns 分组标题
+ */
+export const formatDayLabel = (dateStr: string): string => {
+  if (!dateStr) return ''
+  const date = new Date(dateStr)
+  const now = new Date()
+  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  const diffDay = Math.round((startOfDay(now) - startOfDay(date)) / 86400000)
+  if (diffDay === 0) return '今天'
+  if (diffDay === 1) return '昨天'
+  const md = `${date.getMonth() + 1}月${date.getDate()}日`
+  return date.getFullYear() === now.getFullYear() ? md : `${date.getFullYear()}年${md}`
+}
