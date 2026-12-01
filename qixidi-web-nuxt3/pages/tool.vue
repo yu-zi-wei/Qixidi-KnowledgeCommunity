@@ -1,12 +1,9 @@
 <template>
   <div class="tool-page">
-    <!-- 页头：衬线标题 + 工具数（一张纸排版） -->
-    <header class="tool-header">
-      <div class="tool-header-main">
-        <h1 class="tool-title">工具箱</h1>
-        <span v-if="tools.length" class="tool-count">共 {{ tools.length }} 个</span>
-      </div>
-      <p class="tool-lead">开发路上常用的工具与资源收藏</p>
+    <!-- 页头：标题 + 工具数（样式走全局 .bm-page-header，与标签页共用） -->
+    <header class="bm-page-header">
+      <h1 class="bm-page-title">工具箱</h1>
+      <span v-if="tools.length" class="bm-page-count">共 {{ tools.length }} 个</span>
     </header>
 
     <!-- 横向分类菜单 -->
@@ -148,39 +145,7 @@ onMounted(() => {
   padding-top: 24px;
 }
 
-/* ===== 页头（一张纸排版：衬线标题 + 浓淡对比） ===== */
-.tool-header {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 0 8px 16px;
-}
-
-.tool-header-main {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-}
-
-.tool-title {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 600;
-  color: var(--color-ink);
-  margin: 0;
-  letter-spacing: 0.02em;
-}
-
-.tool-count {
-  font-size: var(--text-sm);
-  color: var(--color-ink-muted);
-}
-
-.tool-lead {
-  font-size: var(--text-sm);
-  color: var(--color-ink-muted);
-  margin: 0;
-}
+/* ===== 页头：样式走全局 .bm-page-header（main.css） ===== */
 
 /* 横向分类菜单（tab 样式走全局 .bm-tab 书签语言） */
 .tool-tab-bar {
@@ -240,22 +205,19 @@ onMounted(() => {
 /* 工具网格：两列收录卡片（卡片底走全局 .bm-card） */
 .tool-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
-/* 单个卡片：垂直结构（图标在上），图标统一容器底 + 右上外链提示 */
+/* 单个卡片：左右结构（图标在左，名称与描述在右），外链提示贴右端中轴 */
 .tool-card {
   position: relative;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-  padding: 20px 20px 18px;
+  gap: var(--space-4);
 }
 
 .tool-card-icon {
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
@@ -264,7 +226,6 @@ onMounted(() => {
   color: var(--color-ink-muted);
   flex-shrink: 0;
   overflow: hidden;
-  margin-bottom: 12px;
 }
 
 .tool-card-icon img {
@@ -280,11 +241,13 @@ onMounted(() => {
 }
 
 .tool-card-body {
-  width: 100%;
+  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: var(--space-1);
+  /* 给右端的外链图标让位，标题省略号不压在图标下 */
+  padding-right: var(--space-6);
 }
 
 .tool-card-name {
@@ -295,7 +258,6 @@ onMounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding-right: 20px;
 }
 
 .tool-card-desc {
@@ -309,11 +271,12 @@ onMounted(() => {
   overflow: hidden;
 }
 
-/* 外链角标：默认隐淡，卡片 hover 时墨蓝浮现 */
+/* 外链角标：贴在卡片右端中轴上，默认隐淡，卡片 hover 时墨蓝浮现 */
 .tool-card-link {
   position: absolute;
-  top: 14px;
-  right: 12px;
+  top: 50%;
+  right: var(--space-4);
+  transform: translateY(-50%);
   color: var(--color-ink-faint);
   flex-shrink: 0;
   transition: color var(--transition-fast);

@@ -15,6 +15,7 @@ definePageMeta({ showTabBar: false })
 
 const route = useRoute()
 const searchApi = useSearchApi()
+const authStore = useAuthStore()
 
 const keyword = computed(() => (route.query.q as string || '').trim())
 
@@ -45,6 +46,9 @@ const searchLabels = async () => {
 
 watch(keyword, () => searchLabels())
 onMounted(() => searchLabels())
+
+// 标签卡上的关注状态随登录用户变化：游客态搜出的结果，登录 / 退出后重新搜一次
+watch(() => authStore.isLoggedIn, () => { if (keyword.value) searchLabels() })
 </script>
 
 <style>

@@ -21,7 +21,7 @@
   --color-surface-dim: #eceef1;
   /* 上浮白纸片：弹层、下拉、抽屉（与白页同色，使用处必须配 hairline 边框 + 阴影才出形） */
   --color-paper: #ffffff;
-  /* 纸色（第二主题色）：纸张的暖白——白页上「一张纸」的表达，只作大面积浅底（阅读随笔便签卡），不作文字色 */
+  /* 纸色（第二主题色）：纸张的暖白，只作大面积浅底，不作文字色 */
   --color-paper-cream: #faf8f2;
 
   /* 页面底色（整页一张白纸：内容不铺底色不出块，html 背景专用） */
@@ -590,6 +590,29 @@ a:hover {
 
 .bm-card:hover .bm-card-name {
   color: var(--color-primary);
+}
+
+/* 页头：标题 + 数量。标题用正文字体，与导航、页签、卡片是同一套字；左缘与下方内容对齐 */
+.bm-page-header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: 0 0 var(--space-4);
+}
+
+.bm-page-title {
+  font-family: var(--font-body);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.bm-page-count {
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+  margin: 0;
 }
 
 /* ============================================
