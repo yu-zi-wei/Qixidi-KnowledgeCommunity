@@ -108,6 +108,9 @@ const expanded = defineModel<boolean>('expanded', { default: false })
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  /* 列表页根节点有 overflow: hidden，留出安全内边距防止 Naive 按钮点击波纹（外扩 5px）
+     与输入框聚焦光环贴边被裁切；顶部 6px 也与左侧栏的 padding-top: 4px 视觉齐平 */
+  padding: 6px 6px 0 2px;
 }
 
 .alh-search .n-input {
@@ -155,7 +158,7 @@ const expanded = defineModel<boolean>('expanded', { default: false })
   text-align: center;
 }
 
-/* 第二行：其它搜索条件。收起时整行不占位 */
+/* 第二行：其它搜索条件。收起时整行不占位；左右与搜索行保持同宽，避免控件聚焦环/重置按钮波纹贴边被裁 */
 .alh-filters {
   display: flex;
   flex-wrap: wrap;
@@ -163,6 +166,7 @@ const expanded = defineModel<boolean>('expanded', { default: false })
   gap: var(--space-2);
   margin-top: var(--space-3);
   margin-bottom: var(--space-4);
+  padding: 0 6px 0 2px;
 }
 
 .alh-sub {
@@ -258,10 +262,11 @@ const expanded = defineModel<boolean>('expanded', { default: false })
 }
 
 @media (max-width: 640px) {
-  /* 窄屏：搜索框独占一行，按钮换到下一行 */
+  /* 窄屏：搜索框独占一行，按钮换到下一行（最左按钮也有 5px 点击波纹，左侧补齐 6px） */
   .alh-search {
     flex-wrap: wrap;
     row-gap: var(--space-2);
+    padding-left: 6px;
   }
 
   .alh-search .n-input {
