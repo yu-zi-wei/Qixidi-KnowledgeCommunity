@@ -86,8 +86,9 @@ AdminListPage 双 script 块（普通块 export 类型 + setup 块实现），�
 
 时间展示统一 `utils/format.ts` 的 `getFullDateTime`（完整时间直出，不用相对时间）。
 
-## 无头验证
+## 无头验证（按需触发）
 
+- **禁止默认执行无头浏览器或截图测试，仅在用户明确要求时执行**；以下为按需执行时的注意事项
 - 同门户方式（puppeteer-core + Edge 无头，脚本存 `%TEMP%\qixidi-pptr\`）
 - **nuxi dev 只监听 ::1**（IPv6 localhost）：无头脚本访问 dev 页面必须用 `http://localhost:端口`，写 `127.0.0.1` 必拒连（Get-NetTCPConnection 可见监听地址为 `::1`）
 - **admin 页登录用 UI 表单**（本地 dev 凭据 ziwei/ziwei123，验证码开关默认关）；也可 localStorage 注入 `{token}`（key=`admin`）后刷新——**必须同时带 `permissions: ['*']`**：savePermissions 只在登录页流程调用，只注入 token 时 permissions 为空，usePerm 会把带 perm 的菜单项静默滤掉（新菜单"消失"无报错）

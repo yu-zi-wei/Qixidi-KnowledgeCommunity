@@ -64,7 +64,7 @@
 ```css
 /* 字体族 */
 --font-display        /* 标题字体（衬线；英文数字可叠 'Playfair Display'，自托管 italic 字面 ~0.1MB） */
---font-body           /* 正文字体（无衬线） */
+--font-body           /* 正文字体（Inter + 思源黑体，自托管；西文走 Inter、中文走思源黑体） */
 --font-mono           /* 等宽字体 */
 --font-logo           /* Logo 楷风字体（LXGW WenKai / 楷体回落） */
 
@@ -73,6 +73,7 @@
 --text-xs: 13px
 --text-sm: 15px
 --text-base: 17px
+--text-reading: 16px   /* 长文正文（Markdown 渲染的内容区） */
 --text-lg: 18px
 --text-xl: 20px
 --text-2xl: 23px
