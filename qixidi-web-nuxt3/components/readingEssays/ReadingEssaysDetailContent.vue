@@ -35,7 +35,16 @@
         </div>
         <div v-if="essay.albumName" class="meta-row">
           <span class="meta-label">专辑</span>
-          <span class="meta-value">{{ essay.albumName }}</span>
+          <NuxtLink
+            v-if="essay.albumId"
+            :to="`/reading-essays/album/${essay.albumId}`"
+            target="_blank"
+            class="meta-value essay-detail-album-link"
+          >
+            {{ essay.albumName }}
+            <ArrowUpRight class="essay-detail-album-arrow" aria-hidden="true" />
+          </NuxtLink>
+          <span v-else class="meta-value">{{ essay.albumName }}</span>
         </div>
         <div class="meta-row">
           <span class="meta-label">时间</span>
@@ -45,8 +54,8 @@
 
       <!-- 右侧：标签 -->
       <div v-if="essay.labelList && essay.labelList.length > 0" class="meta-right">
-        <div class="label-list">
-          <span v-for="label in essay.labelList" :key="label" class="label-tag">
+        <div class="essay-detail-labels">
+          <span v-for="label in essay.labelList" :key="label" class="essay-detail-tag">
             # {{ label }}
           </span>
         </div>
@@ -67,6 +76,7 @@
 </template>
 
 <script setup lang="ts">
+import { ArrowUpRight } from '@vicons/tabler'
 import type { CommentSubmitPayload, PageQuery, ReadingEssaysInfo } from '~/types'
 import { getFullDateCN } from '~/utils/formatTime'
 
@@ -172,6 +182,7 @@ const handleCommentAdded = () => {
 }
 
 .meta-left {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -195,27 +206,53 @@ const handleCommentAdded = () => {
   color: var(--color-ink);
 }
 
+.essay-detail-album-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.essay-detail-album-link:hover {
+  color: var(--color-primary-hover);
+}
+
+.essay-detail-album-arrow {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform var(--transition-fast);
+}
+
+.essay-detail-album-link:hover .essay-detail-album-arrow {
+  transform: translate(1px, -1px);
+}
+
 .meta-time {
   color: var(--color-ink-light);
 }
 
 .meta-right {
-  flex-shrink: 0;
+  min-width: 0;
 }
 
-.label-list {
+.essay-detail-labels {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   justify-content: flex-end;
 }
 
-.label-tag {
-  font-size: var(--text-sm);
+.essay-detail-tag {
+  font-size: var(--text-2xs);
+  line-height: var(--leading-tight);
   color: var(--color-primary);
   background: var(--color-primary-light);
-  padding: 4px 12px;
+  padding: 2px 9px;
   border-radius: var(--radius-full);
+  white-space: nowrap;
 }
 
 /* 响应式 */
@@ -233,7 +270,7 @@ const handleCommentAdded = () => {
     width: 100%;
   }
 
-  .label-list {
+  .essay-detail-labels {
     justify-content: flex-start;
   }
 }
