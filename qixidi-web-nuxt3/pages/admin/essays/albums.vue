@@ -389,6 +389,7 @@ onMounted(() => fetchList())
   min-width: 0;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: var(--space-2);
 }
 
@@ -423,13 +424,12 @@ onMounted(() => fetchList())
   -webkit-box-orient: vertical;
 }
 
+/* 底部行：不画线也不额外撑开上边距，直接跟随 .album-content 的 gap（与文章专辑/收藏夹页一致） */
 .album-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: auto;
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--color-border-light);
+  gap: var(--space-3);
 }
 
 .album-meta {

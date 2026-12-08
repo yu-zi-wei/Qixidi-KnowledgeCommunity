@@ -605,6 +605,28 @@ onMounted(() => {
   overflow-y: auto;
 }
 
+/* 上下两个滚动区与代码片段复用创作者中心同款细滚动条：
+   全站 main.css 的 ::-webkit-scrollbar-thumb:hover 用了 background 简写，会重置 background-clip 导致滑块从 8px 膨胀到 16px；
+   这里显式覆盖并在 hover 时保持原宽原色，不再放大 */
+.mcp-manage-tabs :deep(.n-tab-pane::-webkit-scrollbar),
+.mcp-doc-tabs :deep(.n-tabs-pane-wrapper::-webkit-scrollbar),
+.mcp-snippet-code::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.mcp-manage-tabs :deep(.n-tab-pane::-webkit-scrollbar-thumb),
+.mcp-manage-tabs :deep(.n-tab-pane::-webkit-scrollbar-thumb:hover),
+.mcp-doc-tabs :deep(.n-tabs-pane-wrapper::-webkit-scrollbar-thumb),
+.mcp-doc-tabs :deep(.n-tabs-pane-wrapper::-webkit-scrollbar-thumb:hover),
+.mcp-snippet-code::-webkit-scrollbar-thumb,
+.mcp-snippet-code::-webkit-scrollbar-thumb:hover {
+  border: 3px solid transparent;
+  border-radius: var(--radius-full);
+  background-color: color-mix(in srgb, var(--color-ink-faint) 60%, transparent);
+  background-clip: padding-box;
+}
+
 /* section 只是语义容器：外层 tabs 不再出壳（透明），内层内容直接落在白纸上 */
 
 .mcp-section-header {

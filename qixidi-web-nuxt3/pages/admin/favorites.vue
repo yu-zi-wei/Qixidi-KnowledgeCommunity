@@ -322,6 +322,7 @@ onMounted(() => fetchList())
   min-width: 0;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: var(--space-2);
 }
 
@@ -357,14 +358,12 @@ onMounted(() => fetchList())
   -webkit-box-orient: vertical;
 }
 
-/* 底部行：与简介之间不画线，靠留白区分（2026-12-08 用户定版）；行与行之间的 hairline 见 .collection-item */
+/* 底部行：与简介之间不画线也不额外撑开上边距，直接跟随 .collection-content 的 gap；行间 hairline 见 .collection-item */
 .collection-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: auto;
-  padding-top: var(--space-2);
 }
 
 .collection-meta {

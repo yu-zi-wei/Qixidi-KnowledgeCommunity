@@ -62,14 +62,18 @@
               <span v-if="essay.worksName" class="source-work">《{{ essay.worksName }}》</span>
             </div>
 
-            <!-- 分类和标签 -->
-            <div class="essay-meta">
-              <span v-if="essay.groupName" class="meta-badge">{{ essay.groupName }}</span>
-              <span
-                class="state-badge"
-                :class="essay.dictumState === 1 ? 'state-public' : 'state-private'"
-              >
-                {{ essay.dictumState === 1 ? '公开' : '私有' }}
+            <!-- 归属信息：分类 / 专辑用图标+纯文本展示，仅标签保留胶囊样式 -->
+            <div
+              v-if="essay.groupName || essay.albumName || (essay.labelList && essay.labelList.length > 0)"
+              class="essay-meta"
+            >
+              <span v-if="essay.groupName" class="essay-meta-text" title="随笔分类">
+                <n-icon><Folder /></n-icon>
+                {{ essay.groupName }}
+              </span>
+              <span v-if="essay.albumName" class="essay-meta-text" title="所属专辑">
+                <n-icon><Stack /></n-icon>
+                {{ essay.albumName }}
               </span>
               <div v-if="essay.labelList && essay.labelList.length > 0" class="meta-labels">
                 <span v-for="label in essay.labelList.slice(0, 3)" :key="label" class="label-tag">
@@ -78,7 +82,7 @@
               </div>
             </div>
 
-            <!-- 底部 -->
+            <!-- 底部：数据信息（评论 / 时间 / 状态）+ 操作按钮 -->
             <div class="essay-footer">
               <div class="footer-left">
                 <span class="admin-stat">
@@ -88,6 +92,12 @@
                 <span class="admin-stat" :title="getFullDateTime(essay.createTime)">
                   <n-icon><Calendar /></n-icon>
                   {{ formatTime(essay.createTime) }}
+                </span>
+                <span
+                  class="state-badge"
+                  :class="essay.dictumState === 1 ? 'state-public' : 'state-private'"
+                >
+                  {{ essay.dictumState === 1 ? '公开' : '私有' }}
                 </span>
               </div>
               <div class="footer-actions">
@@ -155,7 +165,7 @@
 </template>
 
 <script setup lang="ts">
-import { Plus, Calendar, MessageCircle, Edit, ExternalLink, Share } from '@vicons/tabler'
+import { Plus, Calendar, MessageCircle, Edit, ExternalLink, Share, Folder, Stack } from '@vicons/tabler'
 import type { ReadingEssaysInfo } from '~/types'
 
 definePageMeta({ layout: 'admin', middleware: 'creator' })
@@ -414,20 +424,26 @@ onMounted(() => fetchList())
   color: var(--color-ink-muted);
 }
 
-/* 分类和标签 */
+/* 归属信息行：分类 / 专辑走图标+纯文本，仅标签用浅蓝胶囊 */
 .essay-meta {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
   flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
 }
 
-.meta-badge {
+.essay-meta-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: var(--text-xs);
-  padding: 2px 8px;
-  background: var(--color-surface-dim);
-  border-radius: var(--radius-full);
   color: var(--color-ink-light);
+  white-space: nowrap;
+}
+
+.essay-meta-text :deep(.n-icon) {
+  font-size: 14px;
+  color: var(--color-ink-muted);
 }
 
 .state-badge {
@@ -449,7 +465,7 @@ onMounted(() => fetchList())
 
 .meta-labels {
   display: flex;
-  gap: 4px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
@@ -461,19 +477,21 @@ onMounted(() => fetchList())
   border-radius: var(--radius-full);
 }
 
-/* 底部 */
+/* 底部信息栏 + 操作按钮：与正文/出处之间不画线，直接跟随 .essay-item 的 gap */
 .essay-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--color-border-light);
+  gap: var(--space-3);
 }
 
 .footer-left {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
 }
 
 .admin-stat {
@@ -482,9 +500,11 @@ onMounted(() => fetchList())
   gap: 4px;
   font-size: var(--text-xs);
   color: var(--color-ink-muted);
+  white-space: nowrap;
 }
 
 .footer-actions {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: var(--space-2);

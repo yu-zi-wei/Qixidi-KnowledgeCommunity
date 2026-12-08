@@ -418,7 +418,8 @@ onMounted(() => fetchSpecialList())
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  justify-content: center;
+  gap: var(--space-2);
 }
 
 .special-name {
@@ -453,15 +454,12 @@ onMounted(() => fetchSpecialList())
   -webkit-box-orient: vertical;
 }
 
-/* 底部行：文章数 + 操作按钮 */
+/* 底部行：文章数 + 操作按钮；不画线也不额外撑开上边距，直接跟随 .special-content 的 gap */
 .special-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: auto;
-  padding-top: 8px;
-  border-top: 1px solid var(--color-border-light);
 }
 
 .special-meta {
