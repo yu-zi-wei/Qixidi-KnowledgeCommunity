@@ -216,6 +216,9 @@ public class TimeNotesServiceImpl implements TimeNotesService {
                 .select(TimeNotes::getId, TimeNotes::getTitle, TimeNotes::getRecordTime, TimeNotes::getContent)
                 .eq(TimeNotes::getUid, LoginHelper.getTripartiteUuid())
                 .like(bo.getTitle() != null, TimeNotes::getTitle, bo.getTitle())
+                // 记录日期范围（含两端；record_time 是 date 列）
+                .ge(bo.getBeginDate() != null, TimeNotes::getRecordTime, bo.getBeginDate())
+                .le(bo.getEndDate() != null, TimeNotes::getRecordTime, bo.getEndDate())
                 .orderByDesc(TimeNotes::getRecordTime));
         List<TimeNotes> records = timeNotesPage.getRecords();
         for (TimeNotes item : records) {

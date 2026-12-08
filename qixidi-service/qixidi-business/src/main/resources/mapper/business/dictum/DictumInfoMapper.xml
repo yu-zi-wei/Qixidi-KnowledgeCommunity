@@ -88,6 +88,13 @@
             <if test="bo.albumName!=null and bo.albumName!=''">
                 and da.name like concat('%' ,#{bo.albumName},'%')
             </if>
+            <!-- 创作时间范围（创作者中心「时间」筛选，入参 yyyy-MM-dd）：结束日比较「次日零点之前」，包含结束日当天 -->
+            <if test="bo.params.beginCreateTime != null and bo.params.beginCreateTime != ''">
+                and di.create_time &gt;= #{bo.params.beginCreateTime}
+            </if>
+            <if test="bo.params.endCreateTime != null and bo.params.endCreateTime != ''">
+                and di.create_time &lt; date_add(#{bo.params.endCreateTime}, interval 1 day)
+            </if>
         </where>
         order by di.update_time desc
     </select>
