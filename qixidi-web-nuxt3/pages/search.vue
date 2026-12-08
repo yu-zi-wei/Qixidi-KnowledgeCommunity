@@ -94,10 +94,11 @@ onMounted(() => {
   box-shadow: var(--shadow-nav-bar-tuck), 0 4px 20px rgba(0, 0, 0, 0.3);
 }
 
+/* 下划线页签：比全局 .bm-tab 再收一档（字号与 .bm-tab 同为 14px），整条更轻 */
 .search-tab-item {
-  padding: 8px 20px;
+  padding: 5px 14px;
   text-decoration: none;
-  font-size: var(--text-sm);
+  font-size: 14px;
   color: var(--color-ink-muted);
   border-bottom: 2px solid transparent;
   transition: all var(--transition-fast);

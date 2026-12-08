@@ -573,8 +573,8 @@ const { isSticky } = useStickyScroll('.home-nav-bar', 0)
 .search-history-title { display: flex; align-items: center; gap: 6px; font-size: var(--text-xs); font-weight: 500; color: var(--color-ink-muted); }
 .search-history-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 /* 历史词条：无边框的轻盈胶囊，底色是品牌墨蓝的极淡浸染；hover 加深一档 */
-.history-tag { max-width: 100%; padding: var(--space-1) var(--space-3); font-size: var(--text-xs); line-height: var(--leading-normal); color: var(--color-ink-light); background: color-mix(in srgb, var(--color-primary) 7%, transparent); border-radius: var(--radius-full); cursor: pointer; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background-color var(--transition-fast), color var(--transition-fast); }
-.history-tag:hover { color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 14%, transparent); }
+.history-tag { max-width: 100%; padding: var(--space-1) var(--space-3); font-size: var(--text-xs); line-height: var(--leading-normal); color: var(--color-ink-light); background: color-mix(in srgb, var(--color-primary) 4%, transparent); border-radius: var(--radius-full); cursor: pointer; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background-color var(--transition-fast), color var(--transition-fast); }
+.history-tag:hover { color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 9%, transparent); }
 .search-history-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-5) var(--space-6); color: var(--color-ink-faint); font-size: var(--text-xs); }
 
 /* 导航菜单 */

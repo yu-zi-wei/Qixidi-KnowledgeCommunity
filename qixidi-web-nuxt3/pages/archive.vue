@@ -320,6 +320,11 @@ useHead({
   border-bottom: 1px solid var(--color-border-light);
 }
 
+/* 「文章 / 小记」的选中底色用胶囊形（与友链页的页签同款）；全局 .bm-tab 的小圆角留给其它页面 */
+.archive-tab-bar .bm-tab {
+  border-radius: var(--radius-full);
+}
+
 /* 左侧年份目录 - 时间线 */
 .archive-sidebar {
   width: 80px;
@@ -329,7 +334,7 @@ useHead({
   position: sticky;
   top: 120px;
   padding-left: 12px;
-  border-left: 2px solid var(--color-border-light);
+  border-left: 1px solid var(--color-border);
   margin-left: 8px;
 }
 
@@ -351,18 +356,20 @@ useHead({
   position: relative;
 }
 
-/* 年份节点 = 圆点：骑在竖线中心（竖线中心距按钮左缘 13px = padding 12 + 线宽半 1，圆点半宽 4 → left -17px） */
+/* 年份节点 = 空心圆点（与相册页的年份时间线同款）：骑在竖线中心
+   （竖线中心距按钮左缘 12.5px = padding 12 + 线宽半 0.5，圆点半宽 3.5 → left -16px） */
 .archive-year-btn::before {
   content: '';
   position: absolute;
-  left: -17px;
+  left: -16px;
   top: 50%;
   transform: translateY(-50%);
-  width: 8px;
-  height: 8px;
-  background: var(--color-border);
+  width: 7px;
+  height: 7px;
+  background: var(--color-page-bg);
   border-radius: 50%;
-  transition: background-color var(--transition-fast);
+  box-shadow: 0 0 0 1.5px var(--color-border);
+  transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .archive-year-btn:hover {
@@ -370,7 +377,7 @@ useHead({
 }
 
 .archive-year-btn:hover::before {
-  background: var(--color-ink-muted);
+  box-shadow: 0 0 0 1.5px var(--color-ink-muted);
 }
 
 .archive-year-btn.active {
@@ -378,8 +385,10 @@ useHead({
   font-weight: 600;
 }
 
+/* 选中的年份：圆点填成墨蓝，外面再晕一圈浅蓝 */
 .archive-year-btn.active::before {
   background: var(--color-primary);
+  box-shadow: 0 0 0 1.5px var(--color-primary), 0 0 0 5px var(--color-primary-light);
 }
 
 /* 右侧内容 */

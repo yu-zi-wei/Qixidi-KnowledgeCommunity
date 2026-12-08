@@ -131,8 +131,8 @@ const uid = computed(() => route.params.uid as string)
 const activeTab = ref(1)
 
 const tabs = [
-  { value: 1, label: '关注用户', icon: User },
-  { value: 2, label: '关注标签', icon: Tag }
+  { value: 1, label: '用户', icon: User },
+  { value: 2, label: '标签', icon: Tag }
 ]
 
 const { data: userList, pending: pendingUsers } = useAsyncData(

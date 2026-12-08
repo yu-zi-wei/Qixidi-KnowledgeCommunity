@@ -170,6 +170,11 @@ onMounted(() => {
   display: none;
 }
 
+/* 分类页签的选中底色用胶囊形（与用户页、归档页、友链页的页签同款）；全局 .bm-tab 的小圆角留给其它页面 */
+.tool-tab-bar .bm-tab {
+  border-radius: var(--radius-full);
+}
+
 /* 吸顶贴合态：层级在导航之下——浅灰底条藏到导航圆角背后（与 ContentTabBar 同款，tuck 延伸见 main.css），
    导航的吸顶影落在本条顶部形成前后层次；本条只出底部投影与下沿圆角，不出边线 */
 .tool-tab-bar.is-sticky {

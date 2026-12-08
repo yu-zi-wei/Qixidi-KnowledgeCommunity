@@ -7,6 +7,7 @@
         <NuxtLink to="/album" class="album-link">
           <Photo class="album-link-icon" />
           小记相册
+          <ArrowRight class="album-link-icon album-link-arrow" aria-hidden="true" />
         </NuxtLink>
       </div>
       <span class="list-count">共 {{ total }} 篇</span>
@@ -71,7 +72,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
-import { Photo } from '@vicons/tabler'
+import { Photo, ArrowRight } from '@vicons/tabler'
 import type { TimeNotesVo } from '~/types'
 
 interface Props {
@@ -151,6 +152,9 @@ const formatNoteDate = (dateStr: string) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  /* 入口与右侧篇数之间至少留 8px；极窄屏（约 330px 以下）放不下时篇数换到下一行 */
+  flex-wrap: wrap;
+  gap: 4px 8px;
   padding: 16px 20px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.05);
   flex-shrink: 0;
@@ -200,9 +204,21 @@ const formatNoteDate = (dateStr: string) => {
   height: 14px;
 }
 
+/* 文字后面的箭头：提示这是个能点进去的入口，悬停时向右挪一下 */
+.album-link-arrow {
+  flex-shrink: 0;
+  transition: transform var(--transition-fast);
+}
+
+.album-link:hover .album-link-arrow {
+  transform: translateX(2px);
+}
+
+/* 篇数：靠右；换到第二行时也靠右 */
 .list-count {
   font-size: 13px;
   color: var(--color-ink-muted);
+  margin-left: auto;
 }
 
 /* 列表内容 */

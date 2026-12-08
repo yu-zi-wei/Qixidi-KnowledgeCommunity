@@ -217,6 +217,11 @@ const openExternal = (url: string) => {
   flex-wrap: wrap;
 }
 
+/* 排序页签的选中底色用胶囊形（与友链页、归档页的页签同款）；全局 .bm-tab 的小圆角留给其它页面 */
+.users-sort-bar .bm-tab {
+  border-radius: var(--radius-full);
+}
+
 .users-loading,
 .users-empty {
   display: flex;

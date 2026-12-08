@@ -402,7 +402,8 @@ onMounted(async () => {
   font-size: 14px;
   color: var(--color-ink-light);
   text-decoration: none;
-  border-radius: var(--radius-sm);
+  /* 选中底色用胶囊形（与用户页、归档页、友链页的页签同款） */
+  border-radius: var(--radius-full);
   background: transparent;
   transition: all var(--transition-fast);
   white-space: nowrap;

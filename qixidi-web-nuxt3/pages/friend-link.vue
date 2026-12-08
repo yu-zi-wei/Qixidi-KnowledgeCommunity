@@ -189,6 +189,11 @@ watch(activeTab, (tab) => {
   border-bottom: 1px solid var(--color-border-light);
 }
 
+/* 页签的底色块用胶囊大圆角（与二级导航同款），不用全局书签的小方角 */
+.fl-tabs .bm-tab {
+  border-radius: var(--radius-full);
+}
+
 /* 加载/空状态 */
 .fl-loading,
 .fl-empty {
@@ -198,7 +203,7 @@ watch(activeTab, (tab) => {
   padding: 80px 0;
 }
 
-/* 友链条目：墨蓝胶囊——品牌墨蓝淡染的底 + 墨蓝细线，左右两端纯圆角（半圆），不出投影。 */
+/* 友链条目：墨蓝胶囊——品牌墨蓝淡染的底 + 墨蓝虚线边框，左右两端纯圆角（半圆），不出投影。 */
 .fl-grid {
   display: grid;
   /* 两列等宽靠左排，每列最长 420px（胶囊卡不宜太长），列间隔比行间隔宽一档，两列读起来是分开的两组。
@@ -210,18 +215,18 @@ watch(activeTab, (tab) => {
 .fl-card {
   /* 墨蓝的染度：深色底上要比浅色多染几档才显色，深色主题只覆盖这组数值 */
   --fl-tint: 7%;
-  --fl-line: 32%;
+  --fl-line: 28%;
   --fl-tint-hover: 14%;
-  --fl-line-hover: 60%;
+  --fl-line-hover: 55%;
   --fl-ring: 28%;
 
   position: relative;
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 18px 22px;
+  gap: 14px;
+  padding: 16px 18px;
   background: color-mix(in srgb, var(--color-primary) var(--fl-tint), var(--color-page-bg));
-  border: 1px solid color-mix(in srgb, var(--color-primary) var(--fl-line), transparent);
+  border: 1px dashed color-mix(in srgb, var(--color-primary) var(--fl-line), transparent);
   border-radius: var(--radius-full);
   text-decoration: none;
   transition: background-color var(--transition-base), border-color var(--transition-base);
@@ -229,9 +234,9 @@ watch(activeTab, (tab) => {
 
 :root.dark .fl-card {
   --fl-tint: 9%;
-  --fl-line: 45%;
+  --fl-line: 40%;
   --fl-tint-hover: 18%;
-  --fl-line-hover: 85%;
+  --fl-line-hover: 75%;
   --fl-ring: 45%;
 }
 
@@ -245,7 +250,7 @@ watch(activeTab, (tab) => {
 .fl-card-arrow {
   position: absolute;
   top: 50%;
-  right: 18px;
+  right: 16px;
   color: var(--color-primary);
   opacity: 0;
   transform: translate(-4px, calc(-50% + 4px));
@@ -290,7 +295,7 @@ watch(activeTab, (tab) => {
   flex: 1;
   min-width: 0;
   /* 给右端的外链角标让位，标题省略号不压在角标下 */
-  padding-right: 28px;
+  padding-right: 22px;
 }
 
 .fl-card-name {
@@ -311,7 +316,7 @@ watch(activeTab, (tab) => {
 .fl-card-desc {
   font-size: var(--text-xs);
   color: var(--color-ink-muted);
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   line-height: var(--leading-normal);
 }
 

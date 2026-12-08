@@ -1219,7 +1219,7 @@ useHead({
   flex-shrink: 0;
 }
 
-/* 删除按钮 */
+/* 删除按钮：图标用辅助文字那一级的墨色（再浅一级在悬停底色上看不清） */
 .chat-user-delete {
   display: none;
   position: absolute;
@@ -1229,7 +1229,7 @@ useHead({
   height: 20px;
   font-size: 15px;
   line-height: 1;
-  color: var(--color-ink-faint);
+  color: var(--color-ink-light);
   background: var(--color-paper);
   border: none;
   border-radius: 50%;
