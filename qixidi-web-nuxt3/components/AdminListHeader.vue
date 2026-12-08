@@ -41,7 +41,7 @@
       <slot name="filters" />
     </div>
 
-    <!-- 下一行：左边状态页签（可选，下划线压在底线上），右边总条数；底部一条 hairline 与列表分区 -->
+    <!-- 下一行：有状态页签时页签在左（下划线压在底线上）、总条数在右；无状态页签时总条数在左；底部一条 hairline 与列表分区 -->
     <div class="alh-sub">
       <div v-if="tabs.length" class="alh-tabs">
         <div
@@ -67,7 +67,7 @@ import { Search, Filter } from '@vicons/tabler'
  * 创作者中心列表页共用的页头（文章 / 收藏夹 / 专辑 / 随笔专辑 / 随笔 / 时光小记）：
  * 第一行 = 搜索框 + 搜索 + 筛选（页面用 #filters 提供了其它搜索条件时才有）…… #actions（新增按钮），
  * 第二行 = #filters（其它搜索条件，默认收起，点「筛选」展开；有条件生效时按钮亮起并显示数量），
- * 下一行 = 状态页签（传 tabs 就有，下划线压在这一行的底线上）…… #right（总条数），底部一条 hairline 与列表分区。
+ * 下一行 = 状态页签（传 tabs 就有，下划线压在这一行的底线上）+ #right（总条数：有页签时靠右，无页签时靠左），底部一条 hairline 与列表分区。
  * v-model:keyword 双向绑定搜索框的关键字；回车、点「搜索」、点清除图标都会触发 search 事件
  * （页面在这里回到第 1 页重新查询）。
  * v-model:expanded 是筛选行的展开态；activeFilters 是生效中的筛选条件数。
@@ -221,10 +221,14 @@ const expanded = defineModel<boolean>('expanded', { default: false })
 
 .alh-sub-right {
   flex-shrink: 0;
-  margin-left: auto;
   display: flex;
   align-items: center;
   gap: var(--space-3);
+}
+
+/* 只有存在状态切换页签时总条数推到最右，无页签时自然靠左 */
+.alh-tabs + .alh-sub-right {
+  margin-left: auto;
 }
 
 /* 总条数：页面放在 #right 插槽里，样式统一在这里 */

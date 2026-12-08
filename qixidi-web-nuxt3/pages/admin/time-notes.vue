@@ -1,6 +1,6 @@
 <template>
   <div class="admin-time-notes">
-    <!-- 页头：第一行 搜索框 + 搜索 + 筛选 …… 写小记；第二行（点「筛选」展开）是时间范围；第三行右边是小记总数 -->
+    <!-- 页头：第一行 搜索框 + 搜索 + 筛选 …… 写小记；第二行（点「筛选」展开）是时间范围；第三行左边是小记总数 -->
     <AdminListHeader
       v-model:keyword="searchKeyword"
       v-model:expanded="filtersExpanded"

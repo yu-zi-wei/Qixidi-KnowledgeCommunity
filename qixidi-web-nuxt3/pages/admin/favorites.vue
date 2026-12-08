@@ -1,6 +1,6 @@
 <template>
   <div class="admin-favorites">
-    <!-- 页头：第一行 搜索框 + 搜索 …… 新建；下一行右边是收藏夹数量 -->
+    <!-- 页头：第一行 搜索框 + 搜索 …… 新建；下一行左边是收藏夹数量 -->
     <AdminListHeader v-model:keyword="searchKeyword" placeholder="搜索收藏夹名称...">
       <template #actions>
         <n-button type="primary" @click="handleCreate">

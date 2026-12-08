@@ -1,6 +1,6 @@
 <template>
   <div class="admin-albums">
-    <!-- 页头：第一行 搜索框 + 搜索 …… 新建；下一行右边是专辑数量 -->
+    <!-- 页头：第一行 搜索框 + 搜索 …… 新建；下一行左边是专辑数量 -->
     <AdminListHeader v-model:keyword="searchKeyword" placeholder="搜索专辑名称...">
       <template #actions>
         <n-button type="primary" @click="handleCreate">
