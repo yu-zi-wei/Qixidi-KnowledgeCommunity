@@ -81,9 +81,10 @@
   --md-link-color: #3b82f6;
   --md-table-border: #dcdfe3;
 
-  /* === 字体（系统字体栈，不自托管；栈首字体名供装有同名字体的访客优先命中） === */
+  /* === 字体（正文 = Inter + 思源黑体，自托管，见 nuxt.config css；display / logo 走系统字体栈） === */
   --font-display: 'Noto Serif SC', 'Source Han Serif SC', 'STSong', Georgia, 'SimSun', serif;
-  --font-body: 'Noto Sans SC', 'Source Han Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  /* 正文：西文/数字走 Inter，中文走思源黑体；分片未覆盖的字符回落到系统黑体（苹方 / 微软雅黑） */
+  --font-body: 'Inter Variable', 'Noto Sans SC Variable', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   /* logo 楷风：Mac 楷体 / Win 楷体（配 font-weight:300，未命中 light 面时浏览器合成细体） */
   --font-logo: 'LXGW WenKai', 'STKaiti', 'KaiTi', serif;
@@ -93,6 +94,8 @@
   --text-xs: 13px;
   --text-sm: 15px;
   --text-base: 17px;
+  /* 长文正文字号（Markdown 渲染的内容区：文章 / 小记 / 更新日志），比 UI 基准字号小一档 */
+  --text-reading: 16px;
   --text-lg: 18px;
   --text-xl: 20px;
   --text-2xl: 23px;

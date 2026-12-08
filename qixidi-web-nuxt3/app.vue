@@ -29,6 +29,8 @@ const naiveTheme = computed(() =>
 // 使用官方推荐的方式配置主题变量
 const themeOverrides = computed<GlobalThemeOverrides>(() => ({
   common: {
+    // Naive 组件默认用自带的 v-sans 字体栈，不继承 body；指回 --font-body 才与全站默认字体一致
+    fontFamily: 'var(--font-body)',
     primaryColor: colorMode.value === 'dark' ? '#5D8AA8' : '#3D5A80',
     primaryColorHover: colorMode.value === 'dark' ? '#7BA3C1' : '#4A6B94',
     primaryColorPressed: colorMode.value === 'dark' ? '#4A6B94' : '#2C4A66',

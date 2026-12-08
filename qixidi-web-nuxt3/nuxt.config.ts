@@ -58,10 +58,14 @@ export default defineNuxtConfig({
     },
 
     css: [
-        // 字体策略：中文字体不自托管（全字重分片 ~23MB 全量进构建产物，部署包过大——用户定版），
-        // 走 main.css 字体栈的系统兜底：body PingFang/雅黑、display STSong/宋体、logo 楷体；
-        // 栈首保留 Noto/LXGW 等字体名，访客系统若装有同名字体则优先命中（表现更近原设计）。
-        // 例外：大序号 Playfair Display italic 是纯拉丁字体，两字重 woff2 仅 ~0.1MB，自托管保留
+        // 字体策略：正文 = Inter（西文/数字）+ 思源黑体（中文），均自托管、按 unicode-range 分片按需加载
+        // - Inter Variable：纯拉丁可变字体（带光学尺寸轴），拉丁子集 ~71KB；声明手写在 assets/css/fonts.css
+        //   （unicode-range 让出了中文引号/破折号/省略号，不直接引 Fontsource 的 opsz.css）
+        // - Noto Sans SC Variable（即思源黑体）：可变字重，一套分片（101 片 ~4.3MB）覆盖 100~900 全部字重，
+        //   粗体不必再下一份；访客只下载页面用到的分片（全站文章实测：单篇首次访问中位约 0.8MB）
+        // 标题 display 与 logo 仍走 main.css 字体栈的系统兜底；大序号用 Playfair Display italic（纯拉丁，两字重 ~0.1MB）
+        '~/assets/css/fonts.css',
+        '@fontsource-variable/noto-sans-sc/index.css',
         '@fontsource/playfair-display/400-italic.css',
         '@fontsource/playfair-display/600-italic.css',
         '~/assets/css/tailwind.css',

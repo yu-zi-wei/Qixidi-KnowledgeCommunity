@@ -322,7 +322,8 @@ const closePreview = () => {
 
 <style scoped>
 .markdown-body {
-  font-size: 17px;
+  /* 长文正文 16px；行高走全局 .markdown-body 的 --leading-relaxed（1.75 → 28px） */
+  font-size: var(--text-reading);
 }
 
 .markdown-body img {
