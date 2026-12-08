@@ -144,8 +144,6 @@ onMounted(() => {
   display: flex;
   justify-content: center;
   padding: 12px 0 16px;
-  /* 显式透明：压过 public/collection 页同名全局类的灰底 */
-  background: transparent;
   border-top: 1px solid var(--color-border-light);
 }
 </style>
