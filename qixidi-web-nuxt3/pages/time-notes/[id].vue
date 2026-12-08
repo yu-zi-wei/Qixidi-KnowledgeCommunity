@@ -86,7 +86,7 @@ const { shareLink } = useShareLink()
 const copyShareLink = () => {
   if (!note.value) return
   const title = note.value.title || note.value.content?.substring(0, 50) || '时光小记'
-  shareLink(title, `/time-notes/${note.value.id}`)
+  shareLink(title, `/time-notes/${note.value.id}`, note.value.createBy)
 }
 
 const handleEdit = () => {

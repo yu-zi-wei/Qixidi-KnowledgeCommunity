@@ -11,7 +11,10 @@
       <NuxtLink :to="`/articles/${item.id}`" class="feed-main">
         <span class="feed-num">{{ String(index + 1).padStart(2, '0') }}</span>
         <div class="feed-body">
-          <h3 class="feed-title">{{ item.articleTitle }}</h3>
+          <h3 class="feed-title">
+            {{ item.articleTitle }}
+            <ArticleTypeBadge :type="item.type" class="feed-title-badge" />
+          </h3>
           <p v-if="item.articleAbstract" class="feed-excerpt">{{ item.articleAbstract }}</p>
         </div>
       </NuxtLink>
@@ -26,7 +29,12 @@
         </NuxtLink>
         <span class="feed-sep">&middot;</span>
         <span class="feed-date" :title="getFullDateTime(item.createTime)">{{ formatTime(item.createTime) }}</span>
-        <span v-if="item.groupingName" class="feed-tag">{{ item.groupingName }}</span>
+        <!-- 分类：元信息行里的普通文字，前面带文件夹图标。图标本身就是分隔，不再加「·」——
+             窄屏换行时「·」会孤零零留在行尾或行首 -->
+        <span v-if="item.groupingName" class="feed-category">
+          <Folder class="feed-category-icon" />
+          {{ item.groupingName }}
+        </span>
         <div class="feed-stats">
           <span class="feed-stat">
             <Eye class="feed-stat-icon" />
@@ -66,7 +74,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch } from 'vue'
-import { Eye, ThumbUp, MessageCircle } from '@vicons/tabler'
+import { Eye, ThumbUp, MessageCircle, Folder } from '@vicons/tabler'
 import type { ArticleInfo } from '~/types'
 import { formatTime, getFullDateTime } from '~/utils/formatTime'
 
@@ -259,6 +267,12 @@ watch(() => props.articles.length, () => {
   color: var(--color-primary);
 }
 
+/* 转载/翻译标记跟在标题末尾（标题换行时随末行流动）：上移到标题字面的视觉中线，标记保持自己的语义墨色，不随标题 hover 变色 */
+.feed-title-badge {
+  --type-badge-shift: 0.15em;
+  margin-left: 4px;
+}
+
 /* 摘要：单行截断 */
 .feed-excerpt {
   margin: 6px 0 0;
@@ -336,13 +350,20 @@ watch(() => props.articles.length, () => {
   opacity: 0.5;
 }
 
-.feed-tag {
-  padding: 2px 9px;
-  font-size: 12px;
-  background: var(--color-primary-light);
-  color: var(--color-primary);
-  border-radius: 12px;
-  font-weight: 500;
+/* 分类：元信息行里的普通文字（不用标签底色），颜色与日期同阶，前面带一个文件夹图标；
+   图标和文字是一个整体，窄屏换行时不会拆开 */
+.feed-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  color: var(--color-ink-muted);
+}
+
+.feed-category-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 /* 互动数据：右对齐 */

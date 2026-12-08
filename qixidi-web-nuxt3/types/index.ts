@@ -104,6 +104,7 @@ export interface ArticleInfo {
   nickname: string
   username: string
   avatar: string
+  type?: number             // 1=原创, 2=转载, 3=翻译
 }
 
 // 关注用户
@@ -511,8 +512,8 @@ export interface TimeNotesInfo extends TimeNotes {
 export interface TimeNotesSearchBo {
   pageNum?: number
   pageSize?: number
-  startTime?: string       // 开始时间
-  endTime?: string         // 结束时间
+  beginDate?: string      // 记录日期范围 - 开始日（yyyy-MM-dd，含当天）
+  endDate?: string        // 记录日期范围 - 结束日（yyyy-MM-dd，含当天）
   title?: string           // 标题搜索
 }
 
@@ -585,6 +586,20 @@ export interface AdminArticleItem {
   collectionTimes: number
   createTime: string
   updateTime: string
+  type?: number             // 1=原创, 2=转载, 3=翻译
+}
+
+// 文章类型（b_article_information.type）
+export const ArticleType = {
+  ORIGINAL: 1,      // 原创
+  REPRINT: 2,       // 转载
+  TRANSLATION: 3    // 翻译
+} as const
+
+// 须标注来源的文章类型文案（转载/翻译）；原创不标注
+export const ARTICLE_SOURCE_TYPE_TEXT: Record<number, string> = {
+  [ArticleType.REPRINT]: '转载',
+  [ArticleType.TRANSLATION]: '翻译'
 }
 
 // 文章审核状态

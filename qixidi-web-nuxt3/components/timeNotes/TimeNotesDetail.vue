@@ -82,7 +82,7 @@ const { shareLink } = useShareLink()
 const copyShareLink = () => {
   if (!props.detail) return
   const title = props.detail.title || props.detail.content?.substring(0, 50) || '时光小记'
-  shareLink(title, `/time-notes/${props.detail.id}`)
+  shareLink(title, `/time-notes/${props.detail.id}`, props.detail.createBy)
 }
 </script>
 

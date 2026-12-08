@@ -59,6 +59,26 @@
         </div>
       </div>
 
+      <!-- 转载/翻译出处声明：排在摘要与正文之前，先声明出处再呈现内容（原创不渲染，不给误标的文章加盖「原创」）。
+           文案与 <a> 写在同一行：模板里的换行会被压成空格，句中会多出空隙 -->
+      <p v-if="sourceInfo" class="article-source">
+        <Copyright class="article-source-icon" />
+        <span class="article-source-text">
+          <template v-if="sourceInfo.url">
+            本文{{ sourceInfo.typeText }}自 <a
+              :href="sourceInfo.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="article-source-link"
+              :title="sourceInfo.url"
+            >{{ sourceInfo.host }}</a>，版权归原作者所有
+          </template>
+          <template v-else>
+            本文为{{ sourceInfo.typeText }}文章<template v-if="sourceInfo.raw">，出自 {{ sourceInfo.raw }}</template>，版权归原作者所有
+          </template>
+        </span>
+      </p>
+
       <!-- 文章摘要（折叠面板，摘要为空显示占位符） -->
       <div v-if="showAbstract" class="abstract-panel-wrapper">
         <div class="abstract-panel-header" @click="abstractExpanded = !abstractExpanded">
@@ -101,8 +121,10 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
-import { Eye, Heart, ThumbUp, MessageCircle, Edit, Hash, Feather, ChevronDown, Share } from '@vicons/tabler'
+import { Eye, Heart, ThumbUp, MessageCircle, Edit, Hash, Feather, ChevronDown, Share, Copyright } from '@vicons/tabler'
 import { formatTime, getFullDateTime } from '~/utils/formatTime'
+import { toSafeHttpUrl } from '~/utils/url'
+import { ARTICLE_SOURCE_TYPE_TEXT } from '~/types'
 
 interface LabelInfo {
   id: number
@@ -189,10 +211,10 @@ const isAuthor = computed(() => {
   return authStore.isLoggedIn && authStore.user?.uuid === props.article.userId
 })
 
-// 分享文章：复制「标题 + 链接」
+// 分享文章：复制「标题 + 作者 · 站名 + 链接」
 const { shareLink } = useShareLink()
 const handleShare = () => {
-  shareLink(props.article.articleTitle, `/articles/${props.article.id}`)
+  shareLink(props.article.articleTitle, `/articles/${props.article.id}`, props.article.nickname)
 }
 
 // 动画相关
@@ -238,6 +260,15 @@ const labelItems = computed(() => {
     return props.article.labelList
   }
   return []
+})
+
+// 转载/翻译出处声明：reprintUrl 是作者手填的自由文本，仅可信 http(s) 链接渲染为外链，其余降级为纯文本
+const sourceInfo = computed(() => {
+  const typeText = ARTICLE_SOURCE_TYPE_TEXT[props.article.type ?? 0]
+  if (!typeText) return null
+  const raw = (props.article.reprintUrl || '').trim()
+  const url = toSafeHttpUrl(raw)
+  return { typeText, raw, url: url?.href ?? '', host: url?.hostname ?? '' }
 })
 </script>
 
@@ -484,6 +515,45 @@ const labelItems = computed(() => {
   height: 16px;
 }
 
+/* 转载/翻译出处声明：署名线下方的独立陈述行（一张白纸：纯排版出层级，不铺底不出块）。
+   负上边距与 .article-meta 的下间距共用——声明行贴 hairline 16px，与下方摘要/正文留 20px */
+.article-source {
+  display: flex;
+  gap: var(--space-2);
+  margin: calc(var(--space-3) * -1) 0 var(--space-5);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-ink-light);
+}
+
+.article-source-icon {
+  flex-shrink: 0;
+  width: 1em; /* 与声明行字号等大 */
+  height: 1em;
+  margin-top: 0.3em; /* 行盒 1.6em 内与首行文字居中对齐：(1.6em - 1em) / 2 */
+  color: var(--color-ink-muted);
+}
+
+.article-source-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  /* 窄屏折行时均分两行，避免句尾孤字成行（不支持的浏览器回落为默认折行） */
+  text-wrap: balance;
+}
+
+.article-source-link {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+  text-underline-offset: 0.2em;
+  transition: color var(--transition-fast), text-decoration-color var(--transition-fast);
+}
+
+.article-source-link:hover {
+  color: var(--color-primary-hover);
+  text-decoration-color: currentColor;
+}
+
 /* 文章摘要折叠面板：凹陷面（与评论区输入卡同族），墨阶文字 */
 .abstract-panel-wrapper {
   margin-bottom: 32px;
@@ -590,15 +660,7 @@ const labelItems = computed(() => {
   background: rgba(201, 160, 122, 0.1);
 }
 
-/* 文章内容容器 */
-.article-content {
-  /* Markdown 样式已在 main.css 中全局定义 */
-}
-
-.article-content :deep(p),
-.article-content :deep(li) {
-  line-height: 31px;
-}
+/* 文章内容容器：字号/行高/Markdown 元素样式均由 MarkdownRenderer 与 main.css 的 .markdown-body 全局定义 */
 
 /* 响应式 */
 @media (max-width: 1024px) {

@@ -74,17 +74,24 @@ const removeComment = (id: string | number) =>
 </script>
 
 <style scoped>
+/* 评论区不铺底色（一张白纸）：自身透明，左右缘与 ArticleDetail 的正文列对齐——
+   左缘 = 其 .article-main-content 的 margin-left(62) + padding-left(32)，右缘 = 其 padding-right(10)。
+   页面没有页脚，底部留白由这里给（手机上还要避开悬浮操作条） */
 .comment-section {
-  margin-left: 92px; /* 与 ArticleDetail 的 article-main-content 保持一致，避开左侧操作栏 */
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: var(--space-6);
+  margin: 0 10px 0 94px;
+  padding-bottom: var(--space-6);
 }
 
-/* 响应式：移动端取消左边距 */
+/* 响应式：断点与 ArticleDetail 一致，左边距跟随其正文列偏移 */
+@media (max-width: 1024px) {
+  .comment-section {
+    margin-left: 104px; /* 72 + 32 */
+  }
+}
+
 @media (max-width: 768px) {
   .comment-section {
-    margin-left: 0;
+    margin-left: 32px; /* 0 + 32 */
   }
 }
 </style>

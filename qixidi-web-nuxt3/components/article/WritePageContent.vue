@@ -27,44 +27,25 @@
             </n-button>
           </div>
 
-          <!-- 最近文章（可折叠） -->
+          <!-- 最近文章（可折叠）：按状态看最近 5 篇，行式列表，点一行去编辑 -->
           <div class="config-section">
             <div class="section-header-clickable" @click="showRecentArticles = !showRecentArticles">
               <div class="section-header-left">
                 <label class="section-label">最近文章</label>
-                <!-- 状态筛选按钮 -->
+                <!-- 状态筛选：文字胶囊，选中 = 浅蓝纸底 + 墨蓝字 -->
                 <div class="status-filters">
-                  <n-button
-                    size="small"
-                    :type="articleStatusFilter === 4 ? 'primary' : 'default'"
-                    @click.stop="handleStatusFilter(4)"
+                  <span
+                    v-for="item in statusFilterOptions"
+                    :key="item.value"
+                    class="status-filter-item"
+                    :class="{ active: articleStatusFilter === item.value }"
+                    @click.stop="handleStatusFilter(item.value)"
                   >
-                    草稿
-                  </n-button>
-                  <n-button
-                    size="small"
-                    :type="articleStatusFilter === 2 ? 'primary' : 'default'"
-                    @click.stop="handleStatusFilter(2)"
-                  >
-                    已发布
-                  </n-button>
-                  <n-button
-                    size="small"
-                    :type="articleStatusFilter === 1 ? 'primary' : 'default'"
-                    @click.stop="handleStatusFilter(1)"
-                  >
-                    审核中
-                  </n-button>
-                  <n-button
-                    size="small"
-                    :type="articleStatusFilter === 3 ? 'primary' : 'default'"
-                    @click.stop="handleStatusFilter(3)"
-                  >
-                    未通过
-                  </n-button>
+                    {{ item.label }}
+                  </span>
                 </div>
               </div>
-              <n-icon size="16" :style="{ transform: showRecentArticles ? 'rotate(180deg)' : 'rotate(0deg)' }">
+              <n-icon size="16" class="section-toggle" :class="{ 'is-open': showRecentArticles }">
                 <ChevronDown />
               </n-icon>
             </div>
@@ -76,15 +57,20 @@
                   class="recent-article-item"
                   @click="handleEditArticle(article.id)"
                 >
-                  <div class="article-title-text">{{ article.articleTitle }}</div>
-                  <div class="article-meta">
-                    <span>{{ formatDate(article.createTime) }}</span>
-                    <span>{{ article.viewCount || 0 }} 阅读</span>
-                  </div>
+                  <span class="article-title-text">{{ article.articleTitle }}</span>
+                  <span class="article-time" :title="getFullDateTime(String(article.createTime))">
+                    {{ formatTime(String(article.createTime)) }}
+                  </span>
                 </div>
-                <n-button v-if="recentArticles.length === 0" text disabled style="width: 100%; justify-content: center;">
-                  暂无文章
-                </n-button>
+                <p v-if="recentArticles.length === 0" class="recent-empty">暂无文章</p>
+                <NuxtLink
+                  v-else
+                  :to="{ path: '/admin/articles', query: { status: articleStatusFilter } }"
+                  class="recent-more"
+                >
+                  全部文章
+                  <n-icon :size="14"><ArrowRight /></n-icon>
+                </NuxtLink>
               </div>
             </n-collapse-transition>
           </div>
@@ -234,8 +220,10 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
-import { ArrowLeft, ChevronDown } from '@vicons/tabler'
+import { ArrowLeft, ChevronDown, ArrowRight } from '@vicons/tabler'
 import type { ArticleForm, GroupingInfo, LabelInfo, SpecialInfo } from '~/types'
+import { ArticleAuditState } from '~/types'
+import { formatTime, getFullDateTime } from '~/utils/formatTime'
 
 interface Props {
   articleId?: string  // 新增：文章 ID（用于编辑模式）
@@ -273,7 +261,13 @@ const showRecentArticles = ref(false)
 const recentArticles = ref<any[]>([])
 
 // 最近文章状态筛选（默认草稿）
-const articleStatusFilter = ref<number>(4) // 1=审核中, 2=审核通过, 3=审核不通过, 4=草稿
+const articleStatusFilter = ref<number>(ArticleAuditState.DRAFT)
+const statusFilterOptions = [
+  { label: '草稿', value: ArticleAuditState.DRAFT },
+  { label: '已发布', value: ArticleAuditState.PUBLISHED },
+  { label: '审核中', value: ArticleAuditState.REVIEWING },
+  { label: '未通过', value: ArticleAuditState.REJECTED }
+]
 
 // 文章类型本地状态（用于类型切换）
 const localArticleType = ref<1 | 2 | 3>(1)
@@ -391,21 +385,6 @@ const fetchRecentArticles = async () => {
   } catch (error) {
     console.error('获取最近文章失败:', error)
   }
-}
-
-// 格式化日期
-const formatDate = (timestamp: number) => {
-  const date = new Date(timestamp)
-  const now = new Date()
-  const diff = now.getTime() - date.getTime()
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24))
-
-  if (days === 0) return '今天'
-  if (days === 1) return '昨天'
-  if (days === 2) return '前天'
-  if (days < 7) return `${days}天前`
-
-  return date.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })
 }
 
 // 编辑文章（导航到编辑路由）
@@ -667,6 +646,7 @@ const handleBack = () => {
   align-items: center;
   gap: 8px;
   flex: 1;
+  flex-wrap: wrap;
 }
 
 .section-header-clickable .section-label {
@@ -674,58 +654,114 @@ const handleBack = () => {
   margin-bottom: 0;
 }
 
-/* 状态筛选按钮 */
+/* 折叠箭头 */
+.section-toggle {
+  color: var(--color-ink-muted);
+  transition: transform var(--transition-base);
+}
+
+.section-toggle.is-open {
+  transform: rotate(180deg);
+}
+
+/* 状态筛选：文字胶囊，选中 = 浅蓝纸底 + 墨蓝字 */
 .status-filters {
   display: flex;
-  gap: 6px;
+  gap: 2px;
 }
 
-.status-filters .n-button {
-  padding: 6px 12px;
-  font-size: 14px;
-  height: 26px;
+.status-filter-item {
+  padding: 2px 9px;
+  font-size: var(--text-xs);
+  line-height: 20px;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all var(--transition-fast);
 }
 
-/* 最近文章列表 */
+.status-filter-item:hover {
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
+}
+
+.status-filter-item.active {
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  font-weight: 500;
+}
+
+/* 最近文章：透明行 + hairline 分行（不出卡片），一行一篇——标题在左、时间在右 */
 .recent-articles {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .recent-article-item {
-  padding: 10px 12px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 6px;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all var(--transition-base);
+  transition: background-color var(--transition-fast);
+}
+
+.recent-article-item + .recent-article-item {
+  border-top: 1px solid var(--color-border-light);
 }
 
 .recent-article-item:hover {
-  border-color: var(--color-primary);
-  background: var(--color-primary-light);
+  background: color-mix(in srgb, var(--color-ink) 3%, transparent);
 }
 
 .article-title-text {
+  flex: 1;
+  min-width: 0;
   font-size: 14px;
   color: var(--color-ink);
-  line-height: 1.4;
-  margin-bottom: 4px;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.article-meta {
-  display: flex;
-  gap: 12px;
-  font-size: 13px;
-  color: var(--color-ink-muted);
+  transition: color var(--transition-fast);
 }
 
 .recent-article-item:hover .article-title-text {
+  color: var(--color-primary);
+}
+
+.article-time {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  color: var(--color-ink-faint);
+  white-space: nowrap;
+}
+
+.recent-empty {
+  margin: 0;
+  padding: 12px 6px;
+  font-size: var(--text-xs);
+  color: var(--color-ink-faint);
+  text-align: center;
+}
+
+/* 「全部文章」：去文章管理页看同一状态下的全部文章 */
+.recent-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  align-self: flex-end;
+  margin-top: 4px;
+  padding: 2px 6px;
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.recent-more:hover {
   color: var(--color-primary);
 }
 
