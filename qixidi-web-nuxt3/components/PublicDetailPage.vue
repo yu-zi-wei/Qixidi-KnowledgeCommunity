@@ -1,12 +1,5 @@
 <template>
   <div class="pdp">
-    <div class="pdp-topbar">
-      <button type="button" class="pdp-back" @click="goBack">
-        <n-icon size="16"><ArrowLeft /></n-icon>
-        返回
-      </button>
-    </div>
-
     <!-- 详情不存在 / 加载失败 -->
     <div v-if="error" class="pdp-state">
       <CommonEmptyState :description="`该${kind}可能已被删除或不存在`">
@@ -84,10 +77,10 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowLeft, Search, User } from '@vicons/tabler'
+import { Search, User } from '@vicons/tabler'
 
 /**
- * 公开详情页（收藏夹 / 专栏 / 标签）共用的页面骨架：返回、头部信息、列表标题 + 搜索、列表区、分页。
+ * 公开详情页（收藏夹 / 专栏 / 标签）共用的页面骨架：头部信息、列表标题 + 搜索、列表区、分页。
  * 独立页（无站点导航）：整页不滚动，头部与分页固定，列表在默认插槽里滚动。
  */
 const props = withDefaults(defineProps<{
@@ -125,14 +118,6 @@ const showDescription = computed(() => {
   return description !== '' && description !== (props.name || '').trim()
 })
 
-const router = useRouter()
-
-// 有上一页就退回去；直接打开（分享链接、新标签页）没有上一页则回首页
-const goBack = () => {
-  if (import.meta.client && window.history.length > 1) router.back()
-  else navigateTo('/')
-}
-
 const handlePageChange = (page: number) => {
   emit('page-change', page)
 }
@@ -150,32 +135,6 @@ const handlePageChange = (page: number) => {
   background: var(--color-page-bg);
 }
 
-.pdp-topbar {
-  flex-shrink: 0;
-  padding: var(--space-4) var(--space-4) 0;
-}
-
-.pdp-back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  margin-left: calc(var(--space-2) * -1);
-  padding: var(--space-1) var(--space-2);
-  border: none;
-  border-radius: var(--radius-md);
-  background: none;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: var(--text-sm);
-  color: var(--color-ink-muted);
-  transition: color var(--transition-fast), background-color var(--transition-fast);
-}
-
-.pdp-back:hover {
-  color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
-}
-
 .pdp-state {
   flex: 1;
   display: flex;
@@ -189,7 +148,7 @@ const handlePageChange = (page: number) => {
   display: flex;
   align-items: center;
   gap: var(--space-5);
-  padding: var(--space-3) var(--space-4) var(--space-5);
+  padding: var(--space-6) var(--space-4) var(--space-5);
   border-bottom: 1px solid var(--color-border-light);
 }
 
