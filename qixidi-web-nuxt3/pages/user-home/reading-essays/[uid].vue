@@ -32,14 +32,12 @@
               <span v-if="essay.worksName" class="source-work">《{{ essay.worksName }}》</span>
             </div>
 
-            <div class="essay-meta">
-              <span v-if="essay.groupName" class="meta-badge">{{ essay.groupName }}</span>
-              <div v-if="essay.labelList && essay.labelList.length > 0" class="meta-labels">
-                <span v-for="label in essay.labelList.slice(0, 3)" :key="label" class="label-tag">
-                  # {{ label }}
-                </span>
-              </div>
-            </div>
+            <ReadingEssaysMetaRow
+              :group-name="essay.groupName"
+              :album-id="essay.albumId"
+              :album-name="essay.albumName"
+              :label-list="essay.labelList"
+            />
 
             <div class="essay-footer">
               <div class="footer-left">
@@ -78,6 +76,7 @@
 <script setup lang="ts">
 import { Heart, MessageCircle, Calendar, Search } from '@vicons/tabler'
 import type { ReadingEssaysInfo } from '~/types'
+import ReadingEssaysMetaRow from '~/components/readingEssays/ReadingEssaysMetaRow.vue'
 
 definePageMeta({ layout: 'user-home' })
 
@@ -214,35 +213,6 @@ const handlePageChange = (page: number) => {
 
 .source-work {
   color: var(--color-ink-muted);
-}
-
-.essay-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.meta-badge {
-  font-size: var(--text-xs);
-  padding: 4px 10px;
-  background: var(--color-sunken);
-  border-radius: 12px;
-  color: var(--color-ink-light);
-}
-
-.meta-labels {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.label-tag {
-  font-size: 13px;
-  color: var(--color-primary);
-  background: var(--color-primary-light);
-  padding: 4px 10px;
-  border-radius: 12px;
 }
 
 .essay-footer {

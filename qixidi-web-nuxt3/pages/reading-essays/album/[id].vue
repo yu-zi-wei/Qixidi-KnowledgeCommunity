@@ -73,15 +73,14 @@
                 <span v-if="essay.worksName" class="source-work">《{{ essay.worksName }}》</span>
               </div>
 
-              <!-- 分类和标签 -->
-              <div class="essay-meta">
-                <span v-if="essay.groupName" class="meta-badge">{{ essay.groupName }}</span>
-                <div v-if="essay.labelList && essay.labelList.length > 0" class="meta-labels">
-                  <span v-for="label in essay.labelList.slice(0, 3)" :key="label" class="label-tag">
-                    # {{ label }}
-                  </span>
-                </div>
-              </div>
+              <!-- 分类、专辑和标签（已在当前专辑页内，专辑项不重复自跳） -->
+              <ReadingEssaysMetaRow
+                :group-name="essay.groupName"
+                :album-id="essay.albumId"
+                :album-name="essay.albumName || albumData?.name"
+                :label-list="essay.labelList"
+                :link-album="false"
+              />
 
               <!-- 底部 -->
               <div class="essay-footer">
@@ -114,6 +113,7 @@
 <script setup lang="ts">
 import { FileText, Calendar, MessageCircle } from '@vicons/tabler'
 import type { ReadingEssaysAlbum, ReadingEssaysInfo } from '~/types'
+import ReadingEssaysMetaRow from '~/components/readingEssays/ReadingEssaysMetaRow.vue'
 
 definePageMeta({ layout: 'blank' })
 
@@ -401,40 +401,6 @@ useHead(() => ({
 
 .source-work {
   color: var(--color-ink-muted);
-}
-
-/* 分类和标签 */
-.essay-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.meta-badge {
-  font-size: var(--text-xs);
-  padding: 4px 10px;
-  background: rgba(0, 0, 0, 0.05);
-  border-radius: var(--radius-sm);
-  color: var(--color-ink-light);
-}
-
-.dark .meta-badge {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.meta-labels {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.label-tag {
-  font-size: 13px;
-  color: var(--color-primary);
-  background: var(--color-primary-light);
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
 }
 
 /* 底部 */

@@ -12,15 +12,14 @@
       <span v-if="readingEssay.worksName" class="work-name">《{{ readingEssay.worksName }}》</span>
     </div>
 
-    <!-- 分类和标签 -->
-    <div class="reading-essays-meta">
-      <span v-if="readingEssay.groupName" class="meta-badge">{{ readingEssay.groupName }}</span>
-      <div v-if="readingEssay.labelList && readingEssay.labelList.length > 0" class="meta-labels">
-        <span v-for="label in readingEssay.labelList.slice(0, 3)" :key="label" class="label-tag">
-          # {{ label }}
-        </span>
-      </div>
-    </div>
+    <!-- 分类、专辑和标签 -->
+    <ReadingEssaysMetaRow
+      class="reading-essays-meta"
+      :group-name="readingEssay.groupName"
+      :album-id="readingEssay.albumId"
+      :album-name="readingEssay.albumName"
+      :label-list="readingEssay.labelList"
+    />
 
     <!-- 底部栏 -->
     <div class="reading-essays-footer">
@@ -44,6 +43,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { MessageCircle } from '@vicons/tabler'
 import type { ReadingEssaysInfo } from '~/types'
 import { formatTime, getFullDateTime } from '~/utils/formatTime'
+import ReadingEssaysMetaRow from '~/components/readingEssays/ReadingEssaysMetaRow.vue'
 
 interface Props {
   readingEssay: ReadingEssaysInfo
@@ -175,36 +175,9 @@ onMounted(() => {
   color: var(--color-ink-muted);
 }
 
-/* 分类和标签 */
+/* 分类、专辑和标签（内容样式在 ReadingEssaysMetaRow 里，这里只控与底栏间距） */
 .reading-essays-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   margin-bottom: 12px;
-  flex-wrap: wrap;
-}
-
-.meta-badge {
-  font-size: var(--text-xs);
-  padding: 4px 10px;
-  /* 底色微浸墨，双主题同式 */
-  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
-  border-radius: var(--radius-sm);
-  color: var(--color-ink-light);
-}
-
-.meta-labels {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.label-tag {
-  font-size: 13px;
-  color: var(--color-primary);
-  background: var(--color-primary-light);
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
 }
 
 /* 底部栏 */
@@ -267,13 +240,6 @@ onMounted(() => {
   .stat-icon {
     width: 13px;
     height: 13px;
-  }
-
-  /* 标签缩小 */
-  .meta-badge,
-  .label-tag {
-    font-size: var(--text-xs);
-    padding: 2px 6px;
   }
 }
 </style>
