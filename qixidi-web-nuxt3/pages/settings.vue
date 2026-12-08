@@ -1,176 +1,164 @@
 <template>
   <div class="settings-page">
-    <div class="settings-container">
-      <div class="settings-layout">
-        <!-- 左侧菜单 -->
-        <div class="settings-sidebar">
-          <NuxtLink :to="`/user-home/article/${authStore.user?.uuid}`" class="settings-back">
-            <n-icon size="16"><ArrowLeft /></n-icon>
-            返回个人主页
-          </NuxtLink>
-          <div class="settings-menu">
-            <button
-              v-for="tab in tabs"
-              :key="tab.value"
-              class="settings-menu-item"
-              :class="{ active: activeTab === tab.value }"
-              @click="activeTab = tab.value"
-            >
-              <n-icon size="16"><component :is="tab.icon" /></n-icon>
-              {{ tab.label }}
-            </button>
-          </div>
-        </div>
+    <div class="settings-shell">
+      <header class="settings-head">
+        <NuxtLink :to="`/user-home/article/${authStore.user?.uuid}`" class="settings-back">
+          <n-icon size="16"><ArrowLeft /></n-icon>
+          返回个人主页
+        </NuxtLink>
+      </header>
 
-        <!-- 中间内容 -->
-        <div class="settings-content">
+      <div class="settings-body">
+        <!-- 左侧菜单 -->
+        <nav class="settings-nav" aria-label="设置分区">
+          <button
+            v-for="tab in tabs"
+            :key="tab.value"
+            type="button"
+            class="settings-nav-item"
+            :class="{ active: activeTab === tab.value }"
+            :aria-current="activeTab === tab.value ? 'true' : undefined"
+            @click="activeTab = tab.value"
+          >
+            {{ tab.label }}
+          </button>
+        </nav>
+
+        <!-- 内容 -->
+        <main class="settings-main">
           <!-- 个人信息 -->
           <template v-if="activeTab === 1">
-            <div class="settings-section">
-              <!-- 移动端头像（在表单上方） -->
-              <div class="mobile-avatar-area">
-                <div class="avatar-card">
-                  <div class="avatar-preview" v-if="form.avatar" @click="triggerAvatarUpload">
-                    <img :src="form.avatar" alt="头像" />
-                    <div class="avatar-mask">
-                      <n-icon size="20" color="#fff"><Camera /></n-icon>
-                    </div>
-                  </div>
-                  <button v-else class="avatar-upload-btn" @click="triggerAvatarUpload">
-                    <n-icon size="28"><Camera /></n-icon>
-                    <span>上传头像</span>
-                  </button>
+            <!-- 资料预览：随下方表单实时变化（个人主页头部展示的也是头像、昵称、介绍、职业 / 公司 / 主页这几项） -->
+            <section class="settings-profile">
+              <div class="settings-avatar-wrap">
+                <button type="button" class="settings-avatar" aria-label="更换头像" @click="triggerAvatarUpload">
+                  <img v-if="form.avatar" :src="form.avatar" alt="头像" />
+                  <n-icon v-else :size="28"><User /></n-icon>
+                  <span class="settings-avatar-mask">
+                    <n-icon size="18"><Camera /></n-icon>
+                  </span>
+                </button>
+                <n-button text type="primary" size="tiny" class="settings-avatar-button" @click="triggerAvatarUpload">更换头像</n-button>
+                <p class="settings-avatar-hint">支持 JPG、PNG<br>最大 5MB</p>
+                <input
+                  ref="avatarInputRef"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  style="display: none"
+                  @change="handleAvatarChange"
+                />
+              </div>
+              <div class="settings-profile-main">
+                <h2 class="settings-profile-name">
+                  {{ form.nickname.trim() || '未填写昵称' }}
+                  <UserRoleBadge v-if="userInfo?.roleId" :role-id="userInfo.roleId" />
+                </h2>
+                <p class="settings-profile-bio" :class="{ 'is-placeholder': !form.introduce.trim() }">
+                  {{ form.introduce.trim() || '写一句个人介绍吧' }}
+                </p>
+                <p v-if="metaItems.length" class="settings-profile-meta">
+                  <template v-for="(item, index) in metaItems" :key="index">
+                    <a
+                      v-if="item.href"
+                      :href="item.href"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="settings-profile-meta-item"
+                    >{{ item.text }}</a>
+                    <span v-else class="settings-profile-meta-item">{{ item.text }}</span>
+                  </template>
+                </p>
+              </div>
+            </section>
+
+            <div class="settings-rows">
+              <div v-for="field in profileFields" :key="field.key" class="settings-row">
+                <label class="settings-row-label" :for="`settings-${field.key}`">{{ field.label }}</label>
+                <div class="settings-row-control">
+                  <n-input
+                    v-model:value="form[field.key]"
+                    :input-props="{ id: `settings-${field.key}` }"
+                    :type="field.rows ? 'textarea' : 'text'"
+                    :rows="field.rows"
+                    :placeholder="field.placeholder"
+                    :maxlength="field.max"
+                    show-count
+                  >
+                    <template v-if="field.key === 'homepage'" #prefix>
+                      <n-icon><Link /></n-icon>
+                    </template>
+                  </n-input>
+                  <!-- 只有需要特别注意的项才补一句说明 -->
+                  <p v-if="field.hint" class="settings-field-hint">{{ field.hint }}</p>
                 </div>
               </div>
+            </div>
 
-              <h2 class="settings-title">个人信息</h2>
-
-              <div class="form-divider" />
-
-              <!-- 昵称 -->
-              <div class="form-row">
-                <label class="form-label">昵称</label>
-                <div class="form-field">
-                  <n-input v-model:value="form.nickname" placeholder="请输入昵称" :maxlength="24" show-count />
-                </div>
-              </div>
-
-              <!-- 职业 -->
-              <div class="form-row">
-                <label class="form-label">职业</label>
-                <div class="form-field">
-                  <n-input v-model:value="form.occupation" placeholder="请输入职业" :maxlength="20" show-count />
-                </div>
-              </div>
-
-              <!-- 公司 -->
-              <div class="form-row">
-                <label class="form-label">公司</label>
-                <div class="form-field">
-                  <n-input v-model:value="form.company" placeholder="请输入公司" :maxlength="40" show-count />
-                </div>
-              </div>
-
-              <!-- 个人主页 -->
-              <div class="form-row">
-                <label class="form-label">个人主页</label>
-                <div class="form-field">
-                  <n-input v-model:value="form.homepage" placeholder="请输入个人主页地址" :maxlength="60" show-count />
-                </div>
-              </div>
-
-              <!-- 个人介绍 -->
-              <div class="form-row">
-                <label class="form-label">个人介绍</label>
-                <div class="form-field">
-                  <n-input v-model:value="form.introduce" type="textarea" placeholder="请输入个人介绍" :maxlength="200" show-count :rows="4" />
-                </div>
-              </div>
-
-              <!-- 保存按钮 -->
-              <div class="form-row">
-                <label class="form-label" />
-                <div class="form-field">
-                  <n-button type="primary" :loading="saving" @click="handleSaveInfo">
-                    保存修改
-                  </n-button>
-                </div>
-              </div>
+            <!-- 保存 -->
+            <div class="settings-actions">
+              <template v-if="isDirty">
+                <span class="settings-dirty">有未保存的修改</span>
+                <n-button quaternary @click="fillForm(userInfo)">放弃修改</n-button>
+              </template>
+              <n-button type="primary" :loading="saving" @click="handleSaveInfo">
+                保存修改
+              </n-button>
             </div>
           </template>
 
           <!-- 账号资料 -->
-          <template v-if="activeTab === 2">
-            <div class="settings-section">
-              <h2 class="settings-title">账号资料</h2>
+          <template v-else>
+            <h2 class="settings-section-title">账号资料</h2>
 
+            <div class="settings-rows">
               <!-- 邮箱绑定 -->
-              <div class="form-row">
-                <label class="form-label">邮箱</label>
-                <div class="form-field">
-                  <div class="email-status" v-if="userInfo?.email">
-                    <n-icon><Mail /></n-icon>
-                    <span>{{ userInfo.email }}</span>
-                    <n-button size="small" @click="showEmailDialog = true">换绑</n-button>
-                  </div>
-                  <div class="email-status" v-else>
-                    <span class="email-unbind">未绑定</span>
-                    <n-button size="small" type="primary" @click="showEmailDialog = true">绑定邮箱</n-button>
-                  </div>
+              <div class="settings-row">
+                <span class="settings-row-label">邮箱</span>
+                <div class="settings-row-control settings-inline">
+                  <template v-if="userInfo?.email">
+                    <span class="settings-value">
+                      <n-icon :size="16"><Mail /></n-icon>{{ userInfo.email }}
+                    </span>
+                    <!-- 状态与操作绑在一起换行：窄屏上是「邮箱」一行、「已绑定 + 换绑」一行 -->
+                    <span class="settings-inline-group">
+                      <span class="settings-status">已绑定</span>
+                      <n-button quaternary size="small" @click="showEmailDialog = true">换绑</n-button>
+                    </span>
+                  </template>
+                  <template v-else>
+                    <span class="settings-value is-empty">尚未绑定</span>
+                    <n-button type="primary" @click="showEmailDialog = true">绑定邮箱</n-button>
+                  </template>
                 </div>
               </div>
 
               <!-- 重置密码 -->
-              <div class="form-row">
-                <label class="form-label">密码</label>
-                <div class="form-field">
-                  <n-button size="small" :disabled="!userInfo?.email" @click="showPasswordDialog = true">
-                    重置密码
-                  </n-button>
-                  <p class="form-hint" v-if="!userInfo?.email">绑定邮箱后才能重置密码</p>
-                </div>
-              </div>
-
-              <div class="form-divider" />
-
-              <!-- 账号注销 -->
-              <div class="form-row">
-                <label class="form-label danger-label">危险操作</label>
-                <div class="form-field">
-                  <n-button size="small" type="error" ghost @click="showCancelDialog = true">
-                    注销账号
-                  </n-button>
-                  <p class="form-hint danger-hint">注销后账号数据不可恢复</p>
+              <div class="settings-row">
+                <span class="settings-row-label">密码</span>
+                <div class="settings-row-control">
+                  <div class="settings-inline">
+                    <n-button :disabled="!userInfo?.email" @click="showPasswordDialog = true">
+                      重置密码
+                    </n-button>
+                  </div>
+                  <!-- 按钮不可用时才说明原因 -->
+                  <p v-if="!userInfo?.email" class="settings-field-hint">绑定邮箱后才能重置密码</p>
                 </div>
               </div>
             </div>
+
+            <!-- 账号注销：与上面的常规设置拉开距离 -->
+            <section class="settings-danger">
+              <div class="settings-row">
+                <span class="settings-row-label is-danger">注销账号</span>
+                <div class="settings-row-control">
+                  <p class="settings-danger-text">注销后，账号下的所有数据将被永久删除，无法恢复。</p>
+                  <n-button type="error" ghost @click="showCancelDialog = true">注销账号</n-button>
+                </div>
+              </div>
+            </section>
           </template>
-        </div>
-
-        <!-- 右侧头像区域 -->
-        <div class="settings-avatar-side" :class="{ 'is-hidden': activeTab !== 1 }">
-          <div class="avatar-card">
-            <div class="avatar-preview" v-if="form.avatar" @click="triggerAvatarUpload">
-              <img :src="form.avatar" alt="头像" />
-              <div class="avatar-mask">
-                <n-icon size="20" color="#fff"><Camera /></n-icon>
-              </div>
-            </div>
-            <button v-else class="avatar-upload-btn" @click="triggerAvatarUpload">
-              <n-icon size="28"><Camera /></n-icon>
-              <span>上传头像</span>
-            </button>
-            <p class="avatar-hint">支持 JPG、PNG、JPEG 格式</p>
-            <p class="avatar-hint">最大 5MB</p>
-          </div>
-          <input
-            ref="avatarInputRef"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            style="display: none"
-            @change="handleAvatarChange"
-          />
-        </div>
+        </main>
       </div>
     </div>
 
@@ -223,7 +211,8 @@
 </template>
 
 <script setup lang="ts">
-import { User, Lock, Camera, Mail, ArrowLeft } from '@vicons/tabler'
+import { User, Camera, Mail, ArrowLeft, Link } from '@vicons/tabler'
+import { toSafeHttpUrl } from '~/utils/url'
 
 definePageMeta({
   layout: 'blank',
@@ -244,17 +233,37 @@ const showCropper = ref(false)
 const cropperImageSrc = ref('')
 
 const tabs = [
-  { value: 1, label: '个人信息', icon: User },
-  { value: 2, label: '账号资料', icon: Lock }
+  { value: 1, label: '个人信息' },
+  { value: 2, label: '账号资料' }
 ]
 
 // --- 用户信息 ---
-const { data: userInfo, refresh: refreshInfo } = await useAsyncData(
+interface SettingsUserInfo {
+  avatar?: string
+  nickname?: string
+  occupation?: string
+  company?: string
+  homepage?: string
+  introduce?: string
+  email?: string
+  roleId?: number
+}
+const { data: userInfo, refresh: refreshInfo } = await useAsyncData<SettingsUserInfo>(
   'settings-user-info',
   () => settingsApi.getUserInfo()
 )
 
 // --- 个人信息表单 ---
+// rows 有值即为多行文本；hint 只给需要特别注意的项，不是每项都有
+type ProfileFieldKey = 'nickname' | 'occupation' | 'company' | 'homepage' | 'introduce'
+const profileFields: { key: ProfileFieldKey; label: string; placeholder: string; max: number; hint?: string; rows?: number }[] = [
+  { key: 'nickname', label: '昵称', placeholder: '请输入昵称', max: 24 },
+  { key: 'occupation', label: '职业', placeholder: '请输入职业', max: 20 },
+  { key: 'company', label: '公司', placeholder: '请输入公司', max: 40 },
+  { key: 'homepage', label: '个人主页', placeholder: 'https://', max: 60, hint: '需以 http:// 或 https:// 开头' },
+  { key: 'introduce', label: '个人介绍', placeholder: '写一句介绍自己', max: 200, rows: 4 }
+]
+
 const form = reactive({
   avatar: '',
   nickname: '',
@@ -264,16 +273,36 @@ const form = reactive({
   introduce: ''
 })
 
-watch(() => userInfo.value, (info) => {
-  if (info) {
-    form.avatar = info.avatar || ''
-    form.nickname = info.nickname || ''
-    form.occupation = info.occupation || ''
-    form.company = info.company || ''
-    form.homepage = info.homepage || ''
-    form.introduce = info.introduce || ''
-  }
-}, { immediate: true })
+// 已保存的基线：表单与它不一致即「有未保存的修改」
+const savedSnapshot = ref('')
+const toSnapshot = (source: typeof form) =>
+  [source.avatar, ...profileFields.map(field => source[field.key].trim())].join('\u0001')
+
+// 把接口返回的资料回填进表单，并记为已保存
+const fillForm = (info: SettingsUserInfo | null | undefined) => {
+  if (!info) return
+  form.avatar = info.avatar || ''
+  form.nickname = info.nickname || ''
+  form.occupation = info.occupation || ''
+  form.company = info.company || ''
+  form.homepage = info.homepage || ''
+  form.introduce = info.introduce || ''
+  savedSnapshot.value = toSnapshot(form)
+}
+
+watch(userInfo, fillForm, { immediate: true })
+
+const isDirty = computed(() => savedSnapshot.value !== '' && toSnapshot(form) !== savedSnapshot.value)
+
+// 资料预览里的标签行：职业 / 公司 / 个人主页（与个人主页头部的展示一致，空值不显示）
+const metaItems = computed(() => {
+  const items: { text: string; href?: string }[] = []
+  if (form.occupation.trim()) items.push({ text: form.occupation.trim() })
+  if (form.company.trim()) items.push({ text: form.company.trim() })
+  const homepage = toSafeHttpUrl(form.homepage)
+  if (homepage) items.push({ text: homepage.hostname, href: homepage.href })
+  return items
+})
 
 // 头像上传
 const triggerAvatarUpload = () => {
@@ -437,316 +466,455 @@ const handleCancelAccount = async () => {
 </script>
 
 <style scoped>
-.settings-page {
-  min-height: 100vh;
-  background: var(--color-surface-warm);
-  padding: 24px 16px;
+/* 一张白纸：不铺卡片，层次来自 hairline 分行与左侧留白 */
+
+@keyframes settings-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.settings-container {
-  max-width: 840px;
-  width: 100%;
+/* 进场：页头 → 导航 → 内容 依次轻抬（backwards：动画结束后不留 transform，不影响吸顶与弹层） */
+.settings-head,
+.settings-nav,
+.settings-main {
+  animation: settings-rise 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.settings-nav {
+  animation-delay: 0.06s;
+}
+
+.settings-main {
+  animation-delay: 0.12s;
+}
+
+.settings-page {
+  box-sizing: border-box; /* min-height 含上下内边距：内容不满一屏时不出现没有内容的滚动条 */
+  min-height: 100vh;
+  padding: var(--space-6) var(--space-6) calc(var(--space-8) * 2);
+  background: var(--color-page-bg);
+}
+
+.settings-shell {
+  max-width: 960px;
   margin: 0 auto;
 }
 
-/* 左侧菜单 */
-.settings-sidebar {
-  position: sticky;
-  top: 40px;
+/* 页头只有返回链接，用一条 hairline 与下面的内容分区 */
+.settings-head {
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .settings-back {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
+  margin-left: calc(var(--space-2) * -1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
   font-size: var(--text-sm);
   color: var(--color-ink-muted);
   text-decoration: none;
-  padding: 8px 14px;
-  margin-bottom: 12px;
-  border-radius: var(--radius-md);
-  transition: all var(--transition-fast);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .settings-back:hover {
   color: var(--color-primary);
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
 }
 
-.settings-menu {
+/* 主体：左导航 + 右内容 */
+.settings-body {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: calc(var(--space-8) + var(--space-6));
+  margin-top: var(--space-5);
+}
+
+/* 左侧菜单：吸顶；选中 = 浅蓝纸底 + 墨蓝字（与创作者中心侧栏同一语言） */
+.settings-nav {
+  position: sticky;
+  top: var(--space-6);
+  align-self: start;
   display: flex;
   flex-direction: column;
+  gap: var(--space-1);
 }
 
-.settings-menu-item {
+.settings-nav-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
+  padding: var(--space-2) var(--space-3);
   border: none;
+  border-radius: var(--radius-md);
   background: none;
   cursor: pointer;
+  font-family: inherit;
   font-size: var(--text-sm);
+  line-height: var(--leading-tight);
   color: var(--color-ink-muted);
-  border-radius: var(--radius-md);
-  transition: all var(--transition-fast);
-  white-space: nowrap;
   text-align: left;
-  width: 100%;
+  white-space: nowrap;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
-.settings-menu-item:hover {
+.settings-nav-item:hover {
   color: var(--color-ink);
-  background: var(--color-surface-dim);
+  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
 }
 
-.settings-menu-item.active {
+.settings-nav-item.active {
   color: var(--color-primary);
-  font-weight: 600;
   background: var(--color-primary-light);
+  font-weight: 500;
 }
 
-/* 右侧内容 */
-.settings-content {
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  padding: 28px;
-}
-
-.settings-section {
+/* 资料预览 */
+.settings-profile {
   display: flex;
-  flex-direction: column;
-  gap: 18px;
+  align-items: center;
+  gap: var(--space-5);
+  padding-bottom: var(--space-5);
 }
 
-.settings-title {
-  font-size: var(--text-xl);
-  font-weight: 700;
-  color: var(--color-ink);
-  margin: 0;
-}
-
-/* 右侧头像区域 */
-.settings-avatar-side {
-  position: sticky;
-  top: 40px;
-}
-
-.settings-avatar-side.is-hidden {
-  display: none;
-}
-
-.avatar-card {
+.settings-avatar-wrap {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-1);
 }
 
-.avatar-preview {
-  width: 110px;
-  height: 110px;
+.settings-avatar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  border: none;
   border-radius: var(--radius-full);
   overflow: hidden;
-  position: relative;
+  background: var(--color-surface-dim);
+  color: var(--color-ink-muted);
   cursor: pointer;
-  flex-shrink: 0;
 }
 
-.avatar-preview img {
+.settings-avatar img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
 }
 
-.avatar-mask {
+/* 头像上的遮罩：墨色半透明 + 反白图标，浅色是暗遮罩白图标，深色主题自动反过来 */
+.settings-avatar-mask {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
+  color: var(--color-page-bg);
+  background: color-mix(in srgb, var(--color-ink) 55%, transparent);
   opacity: 0;
-  transition: opacity var(--transition-fast);
+  transition: opacity var(--transition-base);
 }
 
-.avatar-preview:hover .avatar-mask {
+.settings-avatar:hover .settings-avatar-mask,
+.settings-avatar:focus-visible .settings-avatar-mask {
   opacity: 1;
 }
 
-.avatar-upload-btn {
-  width: 110px;
-  height: 110px;
-  border-radius: var(--radius-full);
-  border: 2px dashed var(--color-border);
-  background: var(--color-surface-dim);
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  color: var(--color-ink-muted);
-  font-size: var(--text-xs);
-  transition: all var(--transition-fast);
+.settings-avatar-button {
+  margin-top: var(--space-1);
 }
 
-.avatar-upload-btn:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-
-.avatar-hint {
-  font-size: var(--text-xs);
-  color: var(--color-ink-faint);
+.settings-avatar-hint {
   margin: 0;
+  font-size: var(--text-2xs);
+  line-height: var(--leading-normal);
   text-align: center;
-  line-height: 1.4;
+  color: var(--color-ink-faint);
 }
 
-/* 分割线 */
-.form-divider {
-  height: 1px;
-  background: var(--color-border-light);
-  margin: 4px 0;
-}
-
-/* 表单行 */
-.form-row {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-}
-
-.form-label {
-  width: 80px;
-  flex-shrink: 0;
-  font-size: var(--text-sm);
-  color: var(--color-ink-light);
-  line-height: 35px;
-  text-align: right;
-}
-
-.danger-label {
-  color: var(--color-danger);
-}
-
-.form-field {
+.settings-profile-main {
   flex: 1;
   min-width: 0;
 }
 
-.form-hint {
-  font-size: var(--text-xs);
-  color: var(--color-ink-faint);
-  margin: 6px 0 0;
-}
-
-.danger-hint {
-  color: var(--color-danger);
-}
-
-/* 邮箱状态 */
-.email-status {
+.settings-profile-name {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.settings-profile-bio {
+  margin: var(--space-1) 0 0;
   font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-ink-light);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.settings-profile-bio.is-placeholder {
+  color: var(--color-ink-faint);
+}
+
+.settings-profile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+}
+
+/* 职业 / 公司 / 主页做成小胶囊（纸桌底色的小面积点缀）：整颗换行，不会把分隔符留在行首 */
+.settings-profile-meta-item {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-2xs);
+  line-height: var(--leading-normal);
+  color: var(--color-ink-light);
+  background: var(--color-surface-dim);
+  overflow-wrap: anywhere;
+}
+
+.settings-profile-meta a {
+  text-decoration: none;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.settings-profile-meta a:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+/* 设置行：标签 | 控件。行与行之间不画线，靠留白分隔 */
+.settings-rows {
+  border-top: 1px solid var(--color-border-light);
+}
+
+.settings-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  column-gap: var(--space-5);
+  align-items: start;
+  padding: var(--space-3) 0;
+}
+
+.settings-row-label {
+  font-size: var(--text-sm);
+  line-height: 34px; /* 与输入框等高，文字垂直居中 */
   color: var(--color-ink);
 }
 
-.email-unbind {
-  color: var(--color-ink-faint);
+.settings-row-label.is-danger {
+  color: var(--color-danger);
+}
+
+.settings-row-control {
+  min-width: 0;
+  max-width: 440px;
+}
+
+/* 说明只出现在需要特别注意的项上，跟在控件下方 */
+.settings-field-hint {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-2xs);
+  line-height: var(--leading-normal);
+  color: var(--color-ink-muted);
+}
+
+/* 保存 */
+.settings-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-light);
+}
+
+.settings-dirty {
+  font-size: var(--text-2xs);
+  color: var(--color-ink-muted);
+}
+
+/* 账号资料 */
+.settings-section-title {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+
+.settings-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 34px;
+}
+
+.settings-inline-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.settings-value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.settings-value.is-empty {
+  color: var(--color-ink-muted);
+}
+
+.settings-status {
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  color: var(--tag-green);
+  background: color-mix(in srgb, var(--tag-green) 13%, transparent);
+}
+
+.settings-danger {
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--color-border-light);
+}
+
+/* 这一行是「说明 + 按钮」纵向排的，标签与说明首行对齐而不是居中 */
+.settings-danger .settings-row-label {
+  line-height: var(--leading-normal);
+}
+
+.settings-danger-text {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-ink-muted);
 }
 
 /* 弹窗表单 */
 .dialog-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 8px 0;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
 }
 
 .code-row {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .code-row .n-input {
   flex: 1;
 }
 
-/* 移动端头像（默认隐藏） */
-.mobile-avatar-area {
-  display: none;
-}
-
-/* 响应式 */
+/* 窄屏：单列，菜单变成顶部页签，标签在控件上方 */
 @media (max-width: 768px) {
   .settings-page {
-    padding: 12px;
+    padding: var(--space-4) var(--space-4) calc(var(--space-8) * 2);
   }
 
-  .settings-sidebar {
+  .settings-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    margin-top: var(--space-4);
+  }
+
+  .settings-nav {
     position: static;
-    margin-bottom: 12px;
-  }
-
-  .settings-menu {
     flex-direction: row;
+    gap: 0;
     border-bottom: 1px solid var(--color-border-light);
-    padding-bottom: 0;
   }
 
-  .settings-menu-item {
+  .settings-nav-item {
     flex: 1;
     justify-content: center;
-    padding: 10px 12px;
-    font-size: var(--text-sm);
-    border-radius: 0;
+    margin-bottom: -1px;
+    padding: var(--space-3);
     border-bottom: 2px solid transparent;
+    border-radius: 0;
   }
 
-  .settings-menu-item.active {
-    border-bottom: 2px solid var(--color-primary);
+  .settings-nav-item.active {
     background: none;
+    border-bottom-color: var(--color-primary);
   }
 
-  .settings-content {
-    padding: 20px 16px;
+  .settings-profile {
+    gap: var(--space-4);
+    padding-bottom: var(--space-5);
   }
 
-  .mobile-avatar-area {
-    display: flex;
-    justify-content: center;
-    margin-bottom: 20px;
+  .settings-avatar {
+    width: 64px;
+    height: 64px;
   }
 
-  .mobile-avatar-area .avatar-preview,
-  .mobile-avatar-area .avatar-upload-btn {
-    width: 80px;
-    height: 80px;
+  .settings-avatar-button {
+    margin-top: 0;
   }
 
-  .mobile-avatar-area .avatar-upload-btn .n-icon {
-    font-size: 21px;
+  .settings-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-2);
+    padding: var(--space-4) 0;
   }
 
-  .form-row {
-    flex-direction: column;
-    gap: 6px;
+  .settings-row-label,
+  .settings-danger .settings-row-label {
+    line-height: var(--leading-normal);
   }
 
-  .form-label {
-    width: auto;
-    text-align: left;
-    line-height: 1.4;
+  .settings-row-control {
+    max-width: none;
   }
 
-  .email-status {
-    flex-wrap: wrap;
+  /* 保存按钮吸在视口底部：改完任意一项都能直接保存 */
+  .settings-actions {
+    position: sticky;
+    bottom: 0;
+    padding: var(--space-3) 0;
+    background: var(--color-page-bg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-head,
+  .settings-nav,
+  .settings-main {
+    animation: none;
   }
 }
 </style>

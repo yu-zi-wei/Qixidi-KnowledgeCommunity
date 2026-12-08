@@ -1,42 +1,34 @@
 <template>
   <div class="admin-essays">
-    <!-- 顶部操作区 -->
-    <div class="header-section">
-      <div class="header-top">
-        <div class="search-bar">
-          <n-input
-            v-model:value="searchKeyword"
-            placeholder="搜索随笔内容..."
-            clearable
-            size="large"
-            @keyup.enter="handleSearch"
-            @clear="handleSearch"
-          >
-            <template #prefix>
-              <n-icon><Search /></n-icon>
-            </template>
-          </n-input>
-        </div>
-        <n-button type="primary" size="large" @click="essayDrawerStore.open()">
+    <!-- 页头：第一行 搜索框 + 搜索 + 筛选 …… 写随笔；第二行（点「筛选」展开）是时间范围；第三行左边状态 Tab、右边随笔总数 -->
+    <AdminListHeader
+      v-model:keyword="searchKeyword"
+      v-model:expanded="filtersExpanded"
+      placeholder="搜索随笔内容..."
+      :tabs="statusTabs"
+      :tab="currentStatus"
+      :active-filters="dateRange ? 1 : 0"
+      @search="handleSearch"
+      @tab-change="handleTabChange"
+    >
+      <template #actions>
+        <n-button type="primary" @click="essayDrawerStore.open()">
           <template #icon>
             <n-icon><Plus /></n-icon>
           </template>
           写随笔
         </n-button>
-      </div>
-      <!-- 状态 Tab -->
-      <div class="status-tabs">
-        <span
-          v-for="tab in statusTabs"
-          :key="tab.value"
-          class="admin-essay-tab"
-          :class="{ active: currentStatus === tab.value }"
-          @click="handleTabChange(tab.value)"
-        >
-          {{ tab.label }}
-        </span>
-      </div>
-    </div>
+      </template>
+
+      <template #filters>
+        <!-- 时间范围：按随笔的创作时间筛选，选完起止两天即生效 -->
+        <AdminDateRangeFilter v-model="dateRange" class="date-filter" />
+      </template>
+
+      <template #right>
+        <span v-if="!loading" class="total-count">共 {{ total }} 篇随笔</span>
+      </template>
+    </AdminListHeader>
 
     <!-- 列表区域 -->
     <div class="list-section">
@@ -45,20 +37,13 @@
         <n-spin size="large" />
       </div>
 
-      <!-- 空状态 -->
+      <!-- 空状态（「写随笔」常驻页头左端，这里不再重复放一个） -->
       <div v-else-if="!essayList.length" class="empty-state">
-        <CommonEmptyState description="暂无随笔">
-          <template #extra>
-            <n-button type="primary" @click="essayDrawerStore.open()">写一篇</n-button>
-          </template>
-        </CommonEmptyState>
+        <CommonEmptyState :description="dateRange || searchKeyword ? '没有符合条件的随笔' : '暂无随笔'" />
       </div>
 
       <!-- 列表 -->
       <template v-else>
-        <div class="list-meta">
-          <span class="total-count">共 {{ total }} 篇随笔</span>
-        </div>
         <div class="essay-list">
           <div
             v-for="essay in essayList"
@@ -170,7 +155,7 @@
 </template>
 
 <script setup lang="ts">
-import { Plus, Search, Calendar, MessageCircle, Edit, ExternalLink, Share } from '@vicons/tabler'
+import { Plus, Calendar, MessageCircle, Edit, ExternalLink, Share } from '@vicons/tabler'
 import type { ReadingEssaysInfo } from '~/types'
 
 definePageMeta({ layout: 'admin', middleware: 'creator' })
@@ -187,6 +172,8 @@ const currentPage = ref(1)
 const pageSize = ref(20)
 const searchKeyword = ref('')
 const currentStatus = ref<number | undefined>(undefined)
+// 时间范围（创作时间，yyyy-MM-dd）
+const dateRange = ref<[string, string] | null>(null)
 
 const statusTabs = [
   { label: '全部', value: undefined },
@@ -202,7 +189,10 @@ const fetchList = async () => {
       pageNum: currentPage.value,
       pageSize: pageSize.value,
       dictumState: currentStatus.value,
-      content: searchKeyword.value || undefined
+      content: searchKeyword.value || undefined,
+      params: dateRange.value
+        ? { beginCreateTime: dateRange.value[0], endCreateTime: dateRange.value[1] }
+        : undefined
     })
     essayList.value = res.rows || []
     total.value = res.total || 0
@@ -217,6 +207,12 @@ const handleSearch = () => {
   currentPage.value = 1
   fetchList()
 }
+
+// 时间范围一变就回到第 1 页重新查询
+watch(dateRange, handleSearch)
+
+// 「筛选」行（时间范围）的展开态，默认收起
+const filtersExpanded = ref(false)
 
 // Tab 切换
 const handleTabChange = (status: number | undefined) => {
@@ -311,51 +307,12 @@ onMounted(() => fetchList())
   overflow: hidden;
 }
 
-/* 顶部操作区：透明工具栏，底部 hairline 与列表分区 */
-.header-section {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-border-light);
-}
+/* 页头的通用部分（搜索行、筛选行、状态页签 + 总数那一行、底部 hairline）在 AdminListHeader 里 */
 
-.header-top {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.search-bar {
-  flex: 1;
-}
-
-/* 状态 Tab */
-.status-tabs {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.admin-essay-tab {
-  padding: 4px 12px;
-  font-size: var(--text-sm);
-  color: var(--color-ink-muted);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  user-select: none;
-}
-
-.admin-essay-tab:hover {
-  color: var(--color-ink);
-  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
-}
-
-.admin-essay-tab.active {
-  color: var(--color-primary);
-  background: var(--color-primary-light);
-  font-weight: 500;
+/* 时间范围：已选时要完整放下两个 yyyy-MM-dd + 清除图标（极窄屏最宽到整行） */
+.date-filter {
+  width: 264px;
+  max-width: 100%;
 }
 
 /* 列表区域：透明（白纸上不出面板底，卡片各自成块） */
@@ -372,18 +329,6 @@ onMounted(() => fetchList())
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.list-meta {
-  flex-shrink: 0;
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-3);
-  border-bottom: 1px solid var(--color-border-light);
-}
-
-.total-count {
-  font-size: var(--text-sm);
-  color: var(--color-ink-muted);
 }
 
 .essay-list {

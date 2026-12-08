@@ -1,26 +1,19 @@
 <template>
   <div class="admin-favorites">
-    <!-- 顶部操作区 -->
-    <div class="header-section">
-      <div class="search-bar">
-        <n-input
-          v-model:value="searchKeyword"
-          placeholder="搜索收藏夹名称..."
-          clearable
-          size="large"
-        >
-          <template #prefix>
-            <n-icon><Search /></n-icon>
+    <!-- 页头：第一行 搜索框 + 搜索 …… 新建；下一行右边是收藏夹数量 -->
+    <AdminListHeader v-model:keyword="searchKeyword" placeholder="搜索收藏夹名称...">
+      <template #actions>
+        <n-button type="primary" @click="handleCreate">
+          <template #icon>
+            <n-icon><Plus /></n-icon>
           </template>
-        </n-input>
-      </div>
-      <n-button type="primary" size="large" @click="handleCreate">
-        <template #icon>
-          <n-icon><Plus /></n-icon>
-        </template>
-        新建收藏夹
-      </n-button>
-    </div>
+          新建
+        </n-button>
+      </template>
+      <template #right>
+        <span v-if="!loading" class="total-count">共 {{ filteredList.length }} 个收藏夹</span>
+      </template>
+    </AdminListHeader>
 
     <!-- 收藏夹列表 -->
     <div class="list-section">
@@ -31,18 +24,11 @@
 
       <!-- 空状态 -->
       <div v-else-if="!filteredList.length" class="empty-state">
-        <CommonEmptyState :description="searchKeyword ? '未找到匹配的收藏夹' : '暂无收藏夹'">
-          <template v-if="!searchKeyword" #extra>
-            <n-button type="primary" @click="handleCreate">立即创建</n-button>
-          </template>
-        </CommonEmptyState>
+        <CommonEmptyState :description="searchKeyword ? '未找到匹配的收藏夹' : '暂无收藏夹'" />
       </div>
 
       <!-- 列表 -->
       <template v-else>
-        <div class="list-header">
-          <span class="total-count">共 {{ filteredList.length }} 个收藏夹</span>
-        </div>
         <div class="collection-list-wrapper">
           <div class="collection-list">
             <div
@@ -140,7 +126,7 @@
 </template>
 
 <script setup lang="ts">
-import { Plus, FileText, Calendar, Search } from '@vicons/tabler'
+import { Plus, FileText, Calendar } from '@vicons/tabler'
 import type { FormInst, FormRules } from 'naive-ui'
 import type { CollectionItem } from '~/types'
 
@@ -253,19 +239,7 @@ onMounted(() => fetchList())
   overflow: hidden;
 }
 
-/* 顶部操作区：透明工具栏，底部 hairline 与列表分区 */
-.header-section {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-border-light);
-}
-
-.search-bar {
-  flex: 1;
-}
+/* 页头的通用部分（搜索行、数量 / 新建按钮那一行、底部 hairline）在 AdminListHeader 里 */
 
 /* 列表区域：透明（白纸上不出面板底，卡片各自成块） */
 .list-section {
@@ -281,18 +255,6 @@ onMounted(() => fetchList())
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.list-header {
-  flex-shrink: 0;
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-3);
-  border-bottom: 1px solid var(--color-border-light);
-}
-
-.total-count {
-  font-size: var(--text-sm);
-  color: var(--color-ink-muted);
 }
 
 /* 列表滚动 */
@@ -395,7 +357,7 @@ onMounted(() => fetchList())
   -webkit-box-orient: vertical;
 }
 
-/* 底部行 */
+/* 底部行：与简介之间不画线，靠留白区分（2026-12-08 用户定版）；行与行之间的 hairline 见 .collection-item */
 .collection-footer {
   display: flex;
   align-items: center;
@@ -403,7 +365,6 @@ onMounted(() => fetchList())
   gap: 12px;
   margin-top: auto;
   padding-top: var(--space-2);
-  border-top: 1px solid var(--color-border-light);
 }
 
 .collection-meta {

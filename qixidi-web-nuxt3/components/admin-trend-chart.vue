@@ -19,11 +19,11 @@
         <svg class="trend-svg" viewBox="0 0 100 40" preserveAspectRatio="none">
           <!-- 水平网格线 -->
           <line v-for="y in gridYs" :key="y" x1="0" :y1="y" x2="100" :y2="y" class="trend-grid" />
-          <!-- 序列折线 -->
-          <polyline
+          <!-- 序列曲线（单调平滑：拐角圆润，且不会在 0 以下画出不存在的波谷） -->
+          <path
             v-for="(s, i) in series"
             :key="s.name"
-            :points="toPoints(s.values)"
+            :d="toPath(s.values)"
             class="trend-line"
             :style="{ stroke: seriesColors[i] }"
           />
@@ -49,9 +49,13 @@
 </template>
 
 <script setup lang="ts">
+import { toSmoothPath } from '~/utils/smoothPath'
+
 interface TrendSeries {
   name: string
   values: number[]
+  /** 折线颜色（任意 CSS 颜色值，页面一般传自己的主题色变量）；不传按下面的默认色板依次取 */
+  color?: string
 }
 
 const props = withDefaults(defineProps<{
@@ -63,7 +67,8 @@ const props = withDefaults(defineProps<{
   unit: '次'
 })
 
-const seriesColors = ['var(--color-primary)', 'var(--color-accent)']
+const DEFAULT_COLORS = ['var(--color-primary)', 'var(--color-accent)']
+const seriesColors = computed(() => props.series.map((s, i) => s.color || DEFAULT_COLORS[i % DEFAULT_COLORS.length]))
 const hoverIndex = ref(-1)
 
 // y 轴上限：峰值向上留 15% 空间，最低 4 保证全 0 时平线不贴顶
@@ -72,15 +77,18 @@ const yMax = computed(() => {
   return Math.ceil(max * 1.15)
 })
 
-const toPoints = (values: number[]) => {
+// 每个数据点在 100×40 画布里的坐标：x 等距铺满，y = 38 处为 0、y = 2 处为 yMax
+const toCoords = (values: number[]): [number, number][] => {
   const n = props.dates.length
-  if (n === 0) return ''
-  return (values || []).map((v, i) => {
-    const x = n === 1 ? 0 : (i / (n - 1)) * 100
-    const y = 38 - (Math.min(v, yMax.value) / yMax.value) * 36
-    return `${x.toFixed(2)},${y.toFixed(2)}`
-  }).join(' ')
+  if (n === 0) return []
+  return (values || []).map((v, i) => [
+    n === 1 ? 0 : (i / (n - 1)) * 100,
+    +(38 - (Math.min(v, yMax.value) / yMax.value) * 36).toFixed(2)
+  ])
 }
+
+// 折线顶点 → 平滑曲线：数据里 0 居多、偶有高峰，直线段会在每个拐点出硬角
+const toPath = (values: number[]) => toSmoothPath(toCoords(values))
 
 const gridYs = [2, 13.3, 24.6, 36]
 

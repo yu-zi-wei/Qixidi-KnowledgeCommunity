@@ -1,27 +1,19 @@
 <template>
   <div class="admin-columns">
-    <!-- 顶部操作区 -->
-    <div class="header-section">
-      <div class="search-bar">
-        <n-input
-          v-model:value="searchKeyword"
-          placeholder="搜索专辑名称..."
-          clearable
-          size="large"
-        >
-          <template #prefix>
-            <n-icon><Search /></n-icon>
+    <!-- 页头：第一行 搜索框 + 搜索 …… 新建；下一行右边是专辑数量 -->
+    <AdminListHeader v-model:keyword="searchKeyword" placeholder="搜索专辑名称...">
+      <template #actions>
+        <n-button type="primary" @click="handleCreate">
+          <template #icon>
+            <n-icon><Plus /></n-icon>
           </template>
-        </n-input>
-      </div>
-      <n-button type="primary" size="large" @click="handleCreate">
-        <template #icon>
-          <n-icon><Plus /></n-icon>
-        </template>
-        新建专辑
-      </n-button>
-    </div>
-
+          新建
+        </n-button>
+      </template>
+      <template #right>
+        <span v-if="!pending" class="total-count">共 {{ filteredList.length }} 个专辑</span>
+      </template>
+    </AdminListHeader>
     <!-- 专辑列表 -->
     <div class="list-section">
       <!-- 加载状态 -->
@@ -31,18 +23,11 @@
 
       <!-- 空状态 -->
       <div v-else-if="!filteredList.length" class="empty-state">
-        <CommonEmptyState :description="searchKeyword ? '未找到匹配的专辑' : '暂无专辑'">
-          <template v-if="!searchKeyword" #extra>
-            <n-button type="primary" @click="handleCreate">立即创建</n-button>
-          </template>
-        </CommonEmptyState>
+        <CommonEmptyState :description="searchKeyword ? '未找到匹配的专辑' : '暂无专辑'" />
       </div>
 
       <!-- 专辑列表 -->
       <template v-else>
-        <div class="list-header">
-          <span class="total-count">共 {{ filteredList.length }} 个专辑</span>
-        </div>
         <div class="special-list-wrapper">
           <div class="special-list">
             <div
@@ -184,7 +169,7 @@
 </template>
 
 <script setup lang="ts">
-import { Plus, FileText, CloudUpload, X, Calendar, Search, Upload } from '@vicons/tabler'
+import { Plus, FileText, CloudUpload, X, Calendar, Upload } from '@vicons/tabler'
 import type { FormInst, FormRules, UploadCustomRequestOptions } from 'naive-ui'
 import type { AdminSpecialItem } from '~/types'
 
@@ -336,19 +321,7 @@ onMounted(() => fetchSpecialList())
   overflow: hidden;
 }
 
-/* 顶部操作区：透明工具栏，底部 hairline 与列表分区 */
-.header-section {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-border-light);
-}
-
-.search-bar {
-  flex: 1;
-}
+/* 页头的通用部分（搜索行、数量 / 新建按钮那一行、底部 hairline）在 AdminListHeader 里 */
 
 /* 列表区域：透明（白纸上不出面板底，卡片各自成块） */
 .list-section {
@@ -364,18 +337,6 @@ onMounted(() => fetchSpecialList())
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.list-header {
-  flex-shrink: 0;
-  padding-bottom: 12px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid var(--color-border-light);
-}
-
-.total-count {
-  font-size: var(--text-sm);
-  color: var(--color-ink-muted);
 }
 
 /* 专辑列表 - 使用独立滚动容器 */

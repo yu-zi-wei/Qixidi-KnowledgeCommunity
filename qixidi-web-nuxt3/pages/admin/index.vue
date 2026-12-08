@@ -1,6 +1,6 @@
 <template>
   <div class="admin-dashboard">
-    <!-- 统计卡片：圆角色卡（图标在左、数字与标签在右），每张一套渐变配色，色块向卡面晕开一圈同色柔光 -->
+    <!-- 统计卡片：圆角色卡（图标在左、数字与标签在右），每张一套主题色：白纸片图标块（彩色图标）+ 向卡面晕开一圈同色柔光 -->
     <section class="stats-grid">
       <div v-for="stat in stats" :key="stat.key" class="stat-cell" :class="`theme-${stat.theme}`">
         <div class="stat-icon">
@@ -11,22 +11,6 @@
           <div class="stat-label">{{ stat.label }}</div>
         </div>
       </div>
-    </section>
-
-    <!-- 快捷创作入口 -->
-    <section class="quick-actions">
-      <button class="quick-action-btn" @click="navigateTo('/write/article')">
-        <n-icon size="18"><Edit /></n-icon>
-        <span>写文章</span>
-      </button>
-      <button class="quick-action-btn" @click="openEssayDrawer">
-        <n-icon size="18"><Notebook /></n-icon>
-        <span>记随笔</span>
-      </button>
-      <button class="quick-action-btn" @click="navigateTo('/write/note')">
-        <n-icon size="18"><Clock /></n-icon>
-        <span>时光小记</span>
-      </button>
     </section>
 
     <!-- 投稿贡献图 -->
@@ -44,6 +28,29 @@
       </div>
     </section>
 
+    <!-- 快捷创作入口（位于投稿贡献与数据趋势之间）：三栏并排、竖细线分栏；图形与颜色沿用上方数据块的对应项 -->
+    <section class="quick-actions">
+      <div class="section-header">
+        <h3 class="section-title">快捷创作</h3>
+      </div>
+      <div class="quick-grid">
+        <button
+          v-for="entry in quickEntries"
+          :key="entry.title"
+          class="quick-entry"
+          :class="`theme-${entry.theme}`"
+          @click="entry.action"
+        >
+          <n-icon :component="entry.icon" class="quick-entry-icon" />
+          <span class="quick-entry-text">
+            <span class="quick-entry-title">{{ entry.title }}</span>
+            <span class="quick-entry-desc">{{ entry.desc }}</span>
+          </span>
+          <n-icon :component="ArrowRight" class="quick-entry-arrow" />
+        </button>
+      </div>
+    </section>
+
     <!-- 近30天数据趋势 -->
     <section class="trend-section">
       <div class="section-header">
@@ -53,12 +60,15 @@
         <AdminTrendChart
           title="内容浏览"
           :dates="trendDates"
-          :series="[{ name: '浏览量', values: browseValues }]"
+          :series="[{ name: '浏览量', values: browseValues, color: 'var(--series-view)' }]"
         />
         <AdminTrendChart
           title="互动"
           :dates="trendDates"
-          :series="[{ name: '获赞', values: fabulousValues }, { name: '评论', values: commentValues }]"
+          :series="[
+            { name: '获赞', values: fabulousValues, color: 'var(--series-fabulous)' },
+            { name: '评论', values: commentValues, color: 'var(--series-comment)' }
+          ]"
         />
       </div>
     </section>
@@ -75,7 +85,7 @@
 </template>
 
 <script setup lang="ts">
-import { FileText, Layout, Bookmark, Users, MessageCircle, Disc, Notebook, Clock, Heart, Edit, Eye } from '@vicons/tabler'
+import { FileText, Books, Bookmark, Users, MessageCircle, Stack, Notebook, Clock, ThumbUp, Eye, ArrowRight } from '@vicons/tabler'
 import type { Component } from 'vue'
 import type { CensusTrendItem, SubmissionCensusType } from '~/types'
 
@@ -87,6 +97,15 @@ const openEssayDrawer = () => {
   const essayDrawerStore = useEssayDrawerStore()
   essayDrawerStore.open()
 }
+
+// ==================== 快捷创作入口 ====================
+// theme 对应样式里的 .theme-*（取 --c-icon 作图标色），与上方数据块的文章 / 随笔 / 时光小记同一套
+// 说明文字控制在一行内（窄到 1100px 时每栏文本区约 150px，超了会折成两行）
+const quickEntries: { title: string; desc: string; icon: Component; theme: 'article' | 'essay' | 'notes'; action: () => void }[] = [
+  { title: '写文章', desc: 'Markdown 长文与专栏', icon: FileText, theme: 'article', action: () => navigateTo('/write/article') },
+  { title: '记随笔', desc: '随手记一段碎片想法', icon: Notebook, theme: 'essay', action: openEssayDrawer },
+  { title: '时光小记', desc: '记录此刻，按时间回看', icon: Clock, theme: 'notes', action: () => navigateTo('/write/note') },
+]
 
 // 获取统计数据（实时查询，无需传时间）
 const { data: censusData } = await useAsyncData(
@@ -104,7 +123,7 @@ const { data: submissionData } = await useAsyncData(
 const submissionType = ref<SubmissionCensusType>('all')
 
 // ==================== 统计卡片 ====================
-// theme 对应样式里的 .theme-* 配色（图标块渐变 + 卡片底色 / 边框），值取 censusData 同名字段
+// theme 对应样式里的 .theme-* 主题色（--c1 / --c2 / --c-icon），值取 censusData 同名字段
 type StatTheme = 'article' | 'column' | 'collection' | 'follow' | 'comment' | 'album' | 'essay' | 'notes' | 'fabulous' | 'view'
 
 interface StatDef {
@@ -121,16 +140,17 @@ const formatWan = (v: number | undefined) => {
   return n >= 10000 ? `${(n / 10000).toFixed(1)}w` : String(n)
 }
 
+// 图形与站内语义保持一致：获赞用点赞（心形在站内代表收藏）；专栏、专辑都是合集，分别用一排书、叠层区分
 const stats: StatDef[] = [
   { key: 'articleCount', label: '文章', icon: FileText, theme: 'article' },
-  { key: 'specialColumnCount', label: '专栏', icon: Layout, theme: 'column' },
+  { key: 'specialColumnCount', label: '专栏', icon: Books, theme: 'column' },
   { key: 'collectionCount', label: '收藏夹', icon: Bookmark, theme: 'collection' },
   { key: 'followCount', label: '关注', icon: Users, theme: 'follow' },
   { key: 'commentCount', label: '评论', icon: MessageCircle, theme: 'comment' },
-  { key: 'albumCount', label: '专辑', icon: Disc, theme: 'album' },
+  { key: 'albumCount', label: '专辑', icon: Stack, theme: 'album' },
   { key: 'dictumCount', label: '随笔', icon: Notebook, theme: 'essay' },
   { key: 'timeNotesCount', label: '时光小记', icon: Clock, theme: 'notes' },
-  { key: 'fansFabulousCount', label: '获赞', icon: Heart, theme: 'fabulous' },
+  { key: 'fansFabulousCount', label: '获赞', icon: ThumbUp, theme: 'fabulous' },
   { key: 'viewCount', label: '总浏览', icon: Eye, theme: 'view', format: formatWan }
 ]
 
@@ -190,8 +210,8 @@ const commentValues = computed(() => toAlignedValues(toDailyMap(interactTrendDat
   /* 数据卡局部造型值（仅本页使用，不提升为全局 token；窄屏在下方媒体查询里整体改小） */
   --stat-pad-x: var(--space-4);
   --stat-card-radius: 14px;
-  --stat-icon-size: 48px;
-  --stat-icon-radius: 15px;
+  --stat-icon-size: 44px;
+  --stat-icon-radius: 14px; /* 纸片圆角 */
   --stat-glyph-size: 22px;
   /* 数值字号介于 --text-2xl(23px) 与 --text-3xl(29px) 之间：五列时数值可用宽约 75px，
      最坏情况「100.5w」在 26px 下占约 70px，再大就放不下 */
@@ -202,8 +222,8 @@ const commentValues = computed(() => toAlignedValues(toDailyMap(interactTrendDat
   gap: var(--space-4);
 }
 
-/* 圆角数据卡（图标在左、数字与标签在右）：只有灰色底，不出边框也不出投影（投影只给图标块），hover 墨染。
-   彩色只出现在图标块的渐变上（.theme-* 的 --c1 / --c2）及它向卡面晕开的柔光（::before），卡片本身不着色 */
+/* 圆角数据卡（图标在左、数字与标签在右）：只有灰色底，不出边框也不出投影（投影只给图标块的白纸），hover 墨染。
+   彩色只出现在图标（--c-icon）、纸片的同色柔影，以及纸片向卡面晕开的柔光（::before），卡片本身不着色 */
 .stat-cell {
   position: relative;
   /* 晕光裁在圆角卡内；isolation 让 ::before 的负 z-index 只相对本卡——压在卡底之上、内容之下 */
@@ -218,7 +238,7 @@ const commentValues = computed(() => toAlignedValues(toDailyMap(interactTrendDat
   transition: background-color var(--transition-base);
 }
 
-/* 晕光：以色块为圆心晕开一圈同色柔光，让色块与灰卡产生关系 */
+/* 晕光：以图标块为圆心晕开一圈同色柔光，让彩纸与灰卡产生关系 */
 .stat-cell::before {
   content: '';
   position: absolute;
@@ -231,60 +251,71 @@ const commentValues = computed(() => toAlignedValues(toDailyMap(interactTrendDat
   transform: translateY(-50%);
   border-radius: var(--radius-full);
   background: linear-gradient(135deg, var(--c1), var(--c2));
-  opacity: 0.3;
+  opacity: 0.14;
   filter: blur(18px);
   pointer-events: none;
 }
 
-/* 十套渐变配色（沿用改版前的图标渐变色） */
-.stat-cell.theme-article {
+/* 十套主题色（独立类，数据块与下方快捷入口共用）：--c1 / --c2 沿用改版前的图标渐变色（现用于晕光与纸片柔影）；
+   --c-icon 是白纸上图标的颜色，逐个按主色相挑并压深——直接从渐变换算出来的桃色、杏色会发灰 */
+.theme-article {
   --c1: #667eea;
   --c2: #764ba2;
+  --c-icon: #5b6ce6;
 }
 
-.stat-cell.theme-column {
+.theme-column {
   --c1: #f093fb;
   --c2: #f5576c;
+  --c-icon: #ec4f78;
 }
 
-.stat-cell.theme-collection {
+.theme-collection {
   --c1: #4facfe;
   --c2: #00f2fe;
+  --c-icon: #17acf0;
 }
 
-.stat-cell.theme-follow {
+.theme-follow {
   --c1: #43e97b;
   --c2: #38f9d7;
+  --c-icon: #1cc388;
 }
 
-.stat-cell.theme-comment {
+.theme-comment {
   --c1: #fa709a;
   --c2: #fee140;
+  --c-icon: #ea589c;
 }
 
-.stat-cell.theme-album {
+.theme-album {
   --c1: #a18cd1;
   --c2: #fbc2eb;
+  --c-icon: #9678de;
 }
 
-.stat-cell.theme-essay {
+.theme-essay {
   --c1: #ffecd2;
   --c2: #fcb69f;
+  --c-icon: #e2703a;
 }
 
-.stat-cell.theme-notes {
+.theme-notes {
   --c1: #89f7fe;
   --c2: #66a6ff;
+  --c-icon: #3a8cee;
 }
 
-.stat-cell.theme-fabulous {
+.theme-fabulous {
   --c1: #ff6b6b;
   --c2: #ee5a24;
+  --c-icon: #e2473c;
 }
 
-.stat-cell.theme-view {
+.theme-view {
   --c1: #43e97b;
   --c2: #38f9d7;
+  --c-icon: #1cc388;
 }
 
 /* hover 墨染 */
@@ -292,26 +323,24 @@ const commentValues = computed(() => toAlignedValues(toDailyMap(interactTrendDat
   background: color-mix(in srgb, var(--color-ink) 3%, var(--color-surface));
 }
 
+/* 图标块 = 一张白纸片，不叠层：主题色只落在图标（--c-icon）和纸片的同色柔影上（「一张白纸」的纸片语言） */
 .stat-icon {
-  width: var(--stat-icon-size);
-  height: var(--stat-icon-size);
-  border-radius: var(--stat-icon-radius);
   display: flex;
   align-items: center;
   justify-content: center;
+  width: var(--stat-icon-size);
+  height: var(--stat-icon-size);
   flex-shrink: 0;
-  color: #fff;
-  background: linear-gradient(135deg, var(--c1) 0%, var(--c2) 100%);
-  /* 体积感：顶部 1px 高光 + 右下淡影（渐变浅色一端托住白图标）；下方换成同色柔影——
-     中性灰影压在饱和色块下会显脏。色块不随主题变（渐变、白图标均为固定色），黑白半透明同理 */
+  color: var(--c-icon);
+  background: var(--color-paper);
+  border-radius: var(--stat-icon-radius);
+  /* 同色柔影托起纸片（中性灰影会显脏），边缘再描一圈极淡的主题色线 */
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset -5px -5px 10px -5px rgba(0, 0, 0, 0.14),
-    0 5px 10px -6px color-mix(in srgb, var(--c2) 85%, transparent);
+    0 0 0 1px color-mix(in srgb, var(--c2) 20%, transparent),
+    0 6px 14px -9px color-mix(in srgb, var(--c2) 80%, transparent);
 }
 
-/* n-icon 外壳与 svg 同为 1em，由 font-size 统一驱动：外壳若仍是继承的 17px 而装 22px 的 svg，
-   svg 会从外壳左上角溢出，图标在色块里偏右下 2.5px */
+/* n-icon 外壳与 svg 同为 1em：图标落在纸片正中 */
 .stat-icon :deep(.n-icon) {
   font-size: var(--stat-glyph-size);
 }
@@ -319,13 +348,6 @@ const commentValues = computed(() => toAlignedValues(toDailyMap(interactTrendDat
 .stat-icon :deep(svg) {
   width: 1em;
   height: 1em;
-  /* 浅色渐变端（黄/青/薄荷）上的白描边图标靠这层细影才立得住 */
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18));
-}
-
-/* 随笔是浅桃色渐变，白色图标压不住，用深灰（沿用旧版） */
-.stat-cell.theme-essay .stat-icon {
-  color: #666;
 }
 
 .stat-content {
@@ -338,7 +360,7 @@ const commentValues = computed(() => toAlignedValues(toDailyMap(interactTrendDat
   font-size: var(--stat-value-size);
   font-weight: 700;
   color: var(--color-ink);
-  /* 行高收紧：数值行 + 标签行合计不超过图标块高度（48px），文字块上下沿与色块对齐 */
+  /* 行高收紧：数值行 + 标签行合计约 48px，略高于图标块（44px），二者在卡片里垂直居中对齐 */
   line-height: 1.1;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
@@ -354,35 +376,94 @@ const commentValues = computed(() => toAlignedValues(toDailyMap(interactTrendDat
 }
 
 /* ==================== 快捷创作入口 ==================== */
-.quick-actions {
-  display: flex;
-  gap: var(--space-3);
-  flex-wrap: wrap;
+/* 三栏并排、竖细线分栏（一张白纸：不出卡片，靠细线和悬停墨染分区）；
+   图标色取各入口 .theme-* 的 --c-icon，与上方数据块同源 */
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
 }
 
-/* 普通描边按钮（控件，不是色块卡片） */
-.quick-action-btn {
-  display: inline-flex;
+.quick-entry {
+  position: relative;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 20px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: none;
   background: transparent;
-  color: var(--color-ink-light);
-  font-size: var(--text-sm);
+  border-radius: var(--radius-md);
+  text-align: left;
   font-family: var(--font-body);
   cursor: pointer;
-  transition: all var(--transition-base);
+  transition: background-color var(--transition-base);
 }
 
-.quick-action-btn:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+/* 栏与栏之间的竖细线：落在 gap 正中，上下各留白 */
+.quick-entry + .quick-entry::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--space-1) / -2);
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+  background: var(--color-border-light);
+}
+
+.quick-entry:hover {
+  background: color-mix(in srgb, var(--color-ink) 3%, transparent);
+}
+
+.quick-entry-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  /* n-icon 默认是 inline-block、行高 1em，图标会贴在方块上沿；改成 flex 才在方块里水平、垂直都居中 */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: var(--c-icon);
+  background: color-mix(in srgb, var(--c-icon) 11%, transparent);
+  border-radius: 10px;
+}
+
+.quick-entry-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.quick-entry-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-ink);
+}
+
+.quick-entry-desc {
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--color-ink-muted);
+}
+
+.quick-entry-arrow {
+  flex-shrink: 0;
+  font-size: 16px;
+  color: var(--color-ink-faint);
+  transition: transform var(--transition-base), color var(--transition-base);
+}
+
+.quick-entry:hover .quick-entry-arrow {
+  transform: translateX(3px);
+  color: var(--c-icon);
 }
 
 /* ==================== 分区（透明 + 顶部 hairline） ==================== */
 .submission-section,
+.quick-actions,
 .trend-section {
   padding-top: var(--space-5);
   border-top: 1px solid var(--color-border-light);
@@ -442,7 +523,14 @@ const commentValues = computed(() => toAlignedValues(toDailyMap(interactTrendDat
   width: 100%;
 }
 
+/* 数据趋势的折线色（局部造型值，两张图各用各的）：
+   线只有 1px，颜色要和页底拉得开对比；「互动」图里获赞、评论两条线同图，必须一眼分得清（红 + 粉太近，评论取蓝）。
+   获赞、评论沿用上方数据块的同色图标色；浏览量比「总浏览」数据块的图标色压深一档，否则白底上看不清 */
 .trend-grid {
+  --series-view: #12a671;
+  --series-fabulous: #e2473c;
+  --series-comment: #3a8cee;
+
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 32px;
@@ -466,8 +554,8 @@ const commentValues = computed(() => toAlignedValues(toDailyMap(interactTrendDat
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
     gap: var(--space-3);
     --stat-pad-x: var(--space-3);
-    --stat-icon-size: 36px;
-    --stat-glyph-size: 18px;
+    --stat-icon-size: 34px;
+    --stat-glyph-size: 17px;
   }
 
   .insight-section {
@@ -478,9 +566,18 @@ const commentValues = computed(() => toAlignedValues(toDailyMap(interactTrendDat
     gap: 20px;
   }
 
-  .quick-action-btn {
-    flex: 1;
-    justify-content: center;
+  /* 窄屏：入口改单列，分栏线从竖线改成横线 */
+  .quick-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-entry + .quick-entry::before {
+    left: var(--space-3);
+    right: var(--space-3);
+    top: -2px;
+    bottom: auto;
+    width: auto;
+    height: 1px;
   }
 
   .stat-cell {

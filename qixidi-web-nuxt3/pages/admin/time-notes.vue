@@ -1,28 +1,32 @@
 <template>
   <div class="admin-time-notes">
-    <!-- 顶部操作区 -->
-    <div class="header-section">
-      <div class="search-bar">
-        <n-input
-          v-model:value="searchKeyword"
-          placeholder="搜索标题..."
-          clearable
-          size="large"
-          @keyup.enter="handleSearch"
-        >
-          <template #prefix>
-            <n-icon><Search /></n-icon>
+    <!-- 页头：第一行 搜索框 + 搜索 + 筛选 …… 写小记；第二行（点「筛选」展开）是时间范围；第三行右边是小记总数 -->
+    <AdminListHeader
+      v-model:keyword="searchKeyword"
+      v-model:expanded="filtersExpanded"
+      placeholder="搜索标题..."
+      :active-filters="dateRange ? 1 : 0"
+      @search="handleSearch"
+    >
+      <template #actions>
+        <n-button v-if="authStore.isCreator" type="primary" @click="handleCreate">
+          <template #icon>
+            <n-icon><Plus /></n-icon>
           </template>
-        </n-input>
-        <n-button size="large" @click="handleSearch">搜索</n-button>
-      </div>
-      <n-button v-if="authStore.isCreator" type="primary" size="large" @click="handleCreate">
-        <template #icon>
-          <n-icon><Plus /></n-icon>
-        </template>
-        新建小记
-      </n-button>
-    </div>
+          写小记
+        </n-button>
+      </template>
+
+      <template #filters>
+        <!-- 时间范围：按小记的记录日期筛选，选完起止两天即生效 -->
+        <AdminDateRangeFilter v-model="dateRange" class="date-filter" />
+      </template>
+
+      <!-- 刷新列表时沿用旧的总数，不在加载期间闪成空白；筛不出结果时显示 0 -->
+      <template #right>
+        <span v-if="!loading || noteList.length" class="total-count">共 {{ total }} 篇</span>
+      </template>
+    </AdminListHeader>
 
     <!-- 列表 -->
     <div class="list-section">
@@ -30,18 +34,12 @@
         <n-spin size="large" />
       </div>
 
+      <!-- 空状态（「写小记」常驻页头左端，这里不再重复放一个） -->
       <div v-else-if="!noteList.length" class="empty-state">
-        <CommonEmptyState description="暂无时光小记">
-          <template #extra>
-            <n-button v-if="authStore.isCreator" type="primary" @click="handleCreate">立即创建</n-button>
-          </template>
-        </CommonEmptyState>
+        <CommonEmptyState :description="dateRange || searchKeyword ? '没有符合条件的时光小记' : '暂无时光小记'" />
       </div>
 
       <template v-else>
-        <div class="list-meta">
-          <span class="total-count">共 {{ total }} 篇</span>
-        </div>
         <div class="note-list">
           <div
             v-for="note in noteList"
@@ -99,8 +97,9 @@
 </template>
 
 <script setup lang="ts">
-import { Plus, FileText, Search } from '@vicons/tabler'
+import { Plus, FileText } from '@vicons/tabler'
 import type { TimeNotesInfo } from '~/types'
+import { toQueryDateRange } from '~/utils/url'
 
 definePageMeta({ layout: 'admin', middleware: 'creator' })
 
@@ -116,6 +115,10 @@ const total = ref(0)
 const currentPage = ref(Number(route.query.page) || 1)
 const pageSize = ref(Number(route.query.pageSize) || 20)
 const searchKeyword = ref(String(route.query.keyword || ''))
+// 时间范围（记录日期，yyyy-MM-dd）：同样随 URL 保存；非法值按未筛选处理
+const dateRange = ref<[string, string] | null>(toQueryDateRange(route.query))
+// 「筛选」行（时间范围）默认收起；带着时间条件从 URL 进来时展开——否则看不到结果为什么被筛过
+const filtersExpanded = ref(dateRange.value !== null)
 const loading = ref(false)
 
 // 抽屉
@@ -130,7 +133,9 @@ const fetchList = async () => {
     const result = await timeNotesApi.getTimeNotesList({
       pageNum: currentPage.value,
       pageSize: pageSize.value,
-      title: searchKeyword.value || undefined
+      title: searchKeyword.value || undefined,
+      beginDate: dateRange.value?.[0],
+      endDate: dateRange.value?.[1]
     })
     noteList.value = result.rows || []
     total.value = result.total || 0
@@ -148,6 +153,11 @@ const syncPageToUrl = () => {
   }
   if (searchKeyword.value) {
     query.keyword = searchKeyword.value
+  }
+  const [begin, end] = dateRange.value || []
+  if (begin && end) {
+    query.begin = begin
+    query.end = end
   }
   router.replace({ query })
 }
@@ -173,6 +183,9 @@ const handleSearch = () => {
   syncPageToUrl()
   fetchList()
 }
+
+// 时间范围一变就回到第 1 页重新查询
+watch(dateRange, handleSearch)
 
 // 格式化日期
 const formatNoteDate = (dateStr: string) => {
@@ -236,36 +249,12 @@ onMounted(() => fetchList())
   overflow: hidden;
 }
 
-/* 顶部操作区：透明工具栏，底部 hairline 与列表分区 */
-.header-section {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-border-light);
-}
+/* 页头的通用部分（搜索行、「写小记」+ 总数那一行、底部 hairline）在 AdminListHeader 里 */
 
-.search-bar {
-  display: flex;
-  gap: var(--space-3);
-  flex: 1;
-}
-
-.search-bar .n-input {
-  flex: 1;
-}
-
-.list-meta {
-  flex-shrink: 0;
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-3);
-  border-bottom: 1px solid var(--color-border-light);
-}
-
-.total-count {
-  font-size: var(--text-sm);
-  color: var(--color-ink-muted);
+/* 时间范围：已选时要完整放下两个 yyyy-MM-dd + 清除图标（极窄屏最宽到整行） */
+.date-filter {
+  width: 264px;
+  max-width: 100%;
 }
 
 /* 列表区域：透明（白纸上不出面板底，条目靠 hairline 分行） */

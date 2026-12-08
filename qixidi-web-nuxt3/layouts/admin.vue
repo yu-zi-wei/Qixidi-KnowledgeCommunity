@@ -211,6 +211,8 @@ const handleApply = () => {
   width: 100%;
   justify-content: flex-start;
   color: var(--color-ink-muted);
+  /* 悬停底色的圆角：Naive 默认走全局 4px，放在侧栏顶部偏方，单独放大 */
+  border-radius: 10px;
   transition: color var(--transition-base);
 }
 
@@ -269,6 +271,22 @@ const handleApply = () => {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
+  /* 右侧留白：滚动条贴着内容区右缘，内容直接顶到滚动条上显得挤 */
+  padding-right: var(--space-4);
+}
+
+/* 内容区滚动条：细而淡，hover 不加深、不变粗（全站默认是 16px 轨道 / 8px 滑块且 hover 加深，放在这里偏重）。
+   两侧各 3px 透明边把可见滑块收细到 4px，点击热区仍是整条 10px；
+   这条选择器的优先级高于全站的 ::-webkit-scrollbar-thumb:hover，所以悬停时颜色也保持不变 */
+.admin-content::-webkit-scrollbar {
+  width: 10px;
+}
+
+.admin-content::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-ink-faint) 60%, transparent);
+  background-clip: padding-box;
 }
 
 .sidebar-icon {

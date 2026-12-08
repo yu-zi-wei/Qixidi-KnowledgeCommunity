@@ -156,11 +156,16 @@ export const useReadingEssaysApi = () => {
    * 获取当前用户随笔列表（后台管理）
    * 接口：GET /frontDesk/dictum/info/role/list
    */
+  /**
+   * 创作者中心的随笔列表
+   * @param params.params 创作时间范围 beginCreateTime/endCreateTime（yyyy-MM-dd，结束日含当天）
+   */
   const getAdminList = async (params: {
     pageNum?: number
     pageSize?: number
     dictumState?: number
     content?: string
+    params?: { beginCreateTime?: string; endCreateTime?: string }
   }) => {
     return await api.postPage<ReadingEssaysInfo>(
       '/frontDesk/dictum/info/role/list',
