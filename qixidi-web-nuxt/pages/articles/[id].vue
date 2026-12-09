@@ -68,7 +68,9 @@ const showCollectionDialog = ref(false)
 // 获取文章详情
 const { data: article, pending, error, refresh } = await useAsyncData(
   `article-${articleId.value}`,
-  () => articleApi.getArticleDetail(articleId.value)
+  () => articleApi.getArticleDetail(articleId.value),
+  // deep：登录后要直接改它里面的点赞 / 收藏状态（isFabulous、isCollection）；Nuxt 4 起 data 默认是 shallowRef，深层写入不触发更新
+  { deep: true }
 )
 
 // 详情不存在：服务端渲染时直接回真实的 404（后端连不上回 503），搜索引擎不会把「加载失败」页当成有效页面收录。
@@ -225,10 +227,14 @@ const seoArticle = computed(() => article.value as {
 } | null)
 
 useHead({ bodyAttrs: { class: 'page-article-detail' } })
-const { siteUrl, canonical } = useSeo({
+// 站点地址直接取导出的工具，不从 useSeo 的返回值解构：入参里的取值函数会在 useSeo 调用当场被执行，
+// 那时解构出来的变量还没初始化（服务端只压入不求值所以没事，浏览器里是 ReferenceError）
+const siteUrl = getSiteUrl()
+const articlePath = computed(() => `/articles/${articleId.value}`)
+useSeo({
   title: () => seoArticle.value?.articleTitle || '文章详情',
   description: () => seoArticle.value?.articleAbstract || undefined,
-  path: () => `/articles/${articleId.value}`,
+  path: articlePath,
   type: 'article',
   image: () => seoArticle.value?.articleCover || undefined,
   // 未发布的文章（草稿 / 审核中 / 驳回）不给搜索引擎看
@@ -257,7 +263,7 @@ const { siteUrl, canonical } = useSeo({
       dateModified: a.updateTime || a.createTime,
       keywords: a.labelNameList?.join(','),
       author: { '@type': 'Person', name: a.nickname, url: a.userId ? `${siteUrl}/user-home/article/${a.userId}` : undefined },
-      mainEntityOfPage: canonical.value
+      mainEntityOfPage: `${siteUrl}${normalizeSitePath(articlePath.value, route.query)}`
     }
   }
 })

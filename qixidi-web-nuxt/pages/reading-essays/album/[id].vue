@@ -6,7 +6,7 @@
     </div>
 
     <!-- 错误状态 -->
-    <div v-else-if="error || !albumData" class="error-state">
+    <div v-else-if="albumError || !albumData" class="error-state">
       <p style="color: var(--color-ink-muted);">该专辑可能已被删除或不存在</p>
       <n-button @click="navigateTo('/reading-essays')">返回随笔</n-button>
     </div>

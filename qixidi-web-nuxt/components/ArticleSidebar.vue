@@ -161,6 +161,9 @@ const sidebarData = useState('article-sidebar-data', () => ({
   specialCard: null as SpecialCardData | null
 }))
 
+// 数据是文章详情页写进来的；服务端渲染时等页面的请求结束再渲染，否则 SSR 出来是空节点
+useSsrAsyncDataReady()
+
 // 检查是否准备好数据（有作者信息或有文章内容即可显示）
 const isReady = computed(() => sidebarData.value.author !== null || sidebarData.value.articleContent !== '')
 const author = computed(() => sidebarData.value.author)

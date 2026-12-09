@@ -59,6 +59,8 @@ const { data: article, pending, error } = await useAsyncData(
   'introduce-article',
   () => articleApi.getArticleDetail(INTRODUCE_ARTICLE_ID),
   {
+    // deep：点赞后要直接改它里面的 isFabulous / likeTimes；Nuxt 4 起 data 默认是 shallowRef，深层写入不触发更新
+    deep: true,
     transform: (data) => {
       if (data?.fabulousUserSet && !(data.fabulousUserSet instanceof Set)) {
         data.fabulousUserSet = new Set(data.fabulousUserSet)

@@ -1,4 +1,4 @@
-# qixidi-web-nuxt3 开发规范
+# qixidi-web-nuxt 开发规范
 
 栖息地博客前端开发规范。
 
@@ -61,7 +61,8 @@ const list = computed(() => data.value || [])  // 消费端兜底
 
 - key 必须随路由参数变化（computed key），禁止固定 key + 手动 watch 补救
 - 顺序 await 每个 useAsyncData，**禁止 `await Promise.all([...useAsyncData])`**（组合 await 破坏 onMounted 注册时序，兜底静默失效）
-- 详细用法见 [nuxt3-data-fetching.md](nuxt3-data-fetching.md)
+- **Nuxt 4 起 `data` 是 shallowRef**：改它里面的字段不触发更新——本页直接改（`data.value.isFollow = true`）和子组件通过 props 改（`props.essay.isFabulous = true`）都算；数据会流到「要改字段」的地方的调用必须加 `{ deep: true }`
+- 详细用法见 [nuxt-data-fetching.md](nuxt-data-fetching.md)
 
 ### HTML 嵌套禁忌
 
@@ -75,12 +76,13 @@ const list = computed(() => data.value || [])  // 消费端兜底
 ### SSR 首屏与缓存（2026-12-09 定版）
 
 - **列表页首屏必须在 SSR 阶段取**：用 `useLazyAsyncData`（不阻塞客户端导航）；`getCachedData` 只在水合时回 payload、客户端导航时回 `undefined`（进页面拿最新数据）。数据落到组件本地状态 / store 的 `watch` 必须 `flush: 'sync'`，否则服务端渲染发生在回调之前，HTML 里是空列表
+- **由布局渲染、数据却来自页面的组件（右侧侧边栏）必须调 `useSsrAsyncDataReady()`**：服务端渲染不等异步的兄弟组件，布局渲染侧边栏时 `await useAsyncData` 的页面还没恢复执行；不调的话 SSR 出来是空节点 / 骨架屏，浏览器里报 Hydration node mismatch
 - **Markdown 渲染只在服务端**：一律 `useMarkdown().renderMarkdown()`（SSR 直接渲染，客户端请求 `/render/markdown`，接口不可用回退本地）。禁止在客户端代码里静态 import `utils/markdown.ts`——会把约 540KB 的渲染链打进浏览器包
 - **API 封装禁止 `$fetch` + `public.apiBase`**：那是浏览器侧的 `/api` 相对地址，SSR 时打不到后端（页面静默取不到数据）；统一走 `useApi()`（内部按 SSR / 浏览器区分地址）
 - **公共参考数据走 Nitro `/data/*`**（导航、标签分组、站点信息、热门榜；生产环境 swr 缓存 5 分钟）：用 `useRequestFetch()('/data/xxx')` 取，不要直接打后端
-- **匿名访客的公共页面有 SSR 页面缓存**（`server/utils/page-cache.ts`，仅生产环境，登录请求不读不写）：新增要缓存的页面在其 `RULES` 登记；缓存键只认白名单里的地址栏参数；排查看响应头 `x-page-cache`（`fresh` 新鲜缓存 / `stale` 过期先回旧页并后台刷新），线上应急关闭用 `NUXT_SSR_PAGE_CACHE=false`。开关走 `runtimeConfig.ssrPageCache`，**禁止用 `import.meta.prod` 判断生产环境**（Nitro 运行时里它是 undefined）。服务端要拿最终响应体用 Nitro 钩子 `beforeResponse`（`{ body }`）：**`render:response` 在本项目不触发**（Nuxt 3.21 的渲染器在 `@nuxt/nitro-server`，只触发 `render:html`）
+- **匿名访客的公共页面有 SSR 页面缓存**（`server/utils/page-cache.ts`，仅生产环境，登录请求不读不写）：新增要缓存的页面在其 `RULES` 登记；缓存键只认白名单里的地址栏参数；排查看响应头 `x-page-cache`（`fresh` 新鲜缓存 / `stale` 过期先回旧页并后台刷新），线上应急关闭用 `NUXT_SSR_PAGE_CACHE=false`。开关走 `runtimeConfig.ssrPageCache`，**禁止用 `import.meta.prod` 判断生产环境**（Nitro 运行时里它是 undefined）。服务端要拿渲染页的最终响应体，**`render:response` 和 `beforeResponse` 两个钩子必须都挂**（见 `server/plugins/page-cache.ts`）：Nuxt 3.21 的渲染页只经过后者、Nuxt 4.7 只触发前者，单挂一个换版本后静默失效
 - **Nitro 路由引用项目文件一律相对路径**：`server/routes/x.ts` 到 `server/utils`、项目根分别差 1 层、2 层。层级写错 Nitro 构建失败，dev 表现为一直停在「Restarting Nuxt...」
-- **页面 SEO 一律 `useSeo()`**（`composables/useSeo.ts`：规范链接 / 描述 / 分享卡片 / robots / JSON-LD，app.vue 已全局兜底）；禁止 `useSeoMeta()`——本版本 unhead 的入参只能是普通对象，传函数 / computed 时一条标签都不渲染且无报错。详情页内容不存在时服务端抛真实状态码：`throw createError({ statusCode: resolveDetailStatus(error) })`
+- **页面 SEO 一律 `useSeo()`**（`composables/useSeo.ts`：规范链接 / 描述 / 分享卡片 / robots / JSON-LD，app.vue 已全局兜底）；禁止 `useSeoMeta()`——本版本 unhead 的入参只能是普通对象，传函数 / computed 时一条标签都不渲染且无报错。**`useSeo` 入参里的取值函数在调用当场就被求值**（客户端 unhead 立即解析入参，服务端渲染时才求值）：不能在里面引用 `useSeo` 的返回值或调用之后才声明的变量——SSR 一切正常，浏览器里 ReferenceError。详情页内容不存在时服务端抛真实状态码：`throw createError({ statusCode: resolveDetailStatus(error) })`
 
 ---
 

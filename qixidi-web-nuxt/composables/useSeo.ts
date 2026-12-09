@@ -89,6 +89,13 @@ export const resolveDetailStatus = (error: unknown): number => {
   return [429, 502, 503, 504].includes(code) ? 503 : 404
 }
 
+/**
+ * 页面 SEO 统一入口（规范链接 / 描述 / 分享卡片 / robots / JSON-LD）。
+ *
+ * 入参里的取值函数 / computed 会在调用的当下就被求值：客户端上 unhead 的 useHead 立即解析入参，服务端只压入、渲染时才求值。
+ * 所以入参里只能引用调用之前已经初始化的变量，不能引用 useSeo 的返回值（const { siteUrl } = useSeo({ jsonLd: () => siteUrl })）——
+ * 服务端一切正常，浏览器里是 ReferenceError
+ */
 export const useSeo = (options: SeoOptions = {}) => {
   const route = useRoute()
   const siteUrl = getSiteUrl()

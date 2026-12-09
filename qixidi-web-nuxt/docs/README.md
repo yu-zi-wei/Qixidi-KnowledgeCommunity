@@ -1,6 +1,6 @@
 # 栖息地前台 — 项目文档
 
-> 技术栈：Nuxt 3 + Vue 3 + Naive UI + Pinia + Tailwind CSS v4
+> 技术栈：Nuxt 4 + Vue 3 + Naive UI + Pinia + Tailwind CSS v4
 
 ---
 
@@ -17,7 +17,7 @@
 
 ## 项目概览
 
-栖息地是一个知识社区博客系统，前台项目（`qixidi-web-nuxt3`）负责所有用户可见的内容展示。
+栖息地是一个知识社区博客系统，前台项目（`qixidi-web-nuxt`）负责所有用户可见的内容展示。
 
 ### 核心业务模块
 
@@ -42,7 +42,7 @@ node .output/server/index.mjs  # 本地运行构建产物（默认 3000 端口�
 ### 目录结构
 
 ```
-qixidi-web-nuxt3/
+qixidi-web-nuxt/
 ├── assets/css/          # 全局样式（设计系统 + Tailwind）
 ├── components/          # Vue 组件
 │   ├── article/         # 文章相关（详情、TOC、收藏、评论）

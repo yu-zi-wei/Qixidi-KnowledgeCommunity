@@ -196,7 +196,8 @@ const isOwner = computed(() => authStore.user?.uuid && authStore.user.uuid === u
 const { data: userInfo, refresh: refreshUserInfo } = await useAsyncData(
   `user-home-info-${uid.value}`,
   () => specialDetailApi.getUserInfo(uid.value),
-  { watch: [uid] }
+  // deep：关注后要直接改它里面的 isFollow；Nuxt 4 起 data 默认是 shallowRef，深层写入不触发更新
+  { watch: [uid], deep: true }
 )
 
 // 登录后刷新用户信息（isFollow 字段依赖登录态）

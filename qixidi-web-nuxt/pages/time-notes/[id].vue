@@ -11,7 +11,7 @@
         </div>
 
         <!-- 错误状态 -->
-        <div v-else-if="error" class="error-state">
+        <div v-else-if="noteError" class="error-state">
           <p>加载失败</p>
           <n-button @click="handleRefresh">重试</n-button>
         </div>
@@ -76,7 +76,9 @@ const isOwner = computed(() => {
 
 const { data: note, pending, error: noteError, refresh } = await useAsyncData(
   () => `time-notes-detail-${noteId.value}`,
-  () => timeNotesApi.getTimeNotesDetail(Number(noteId.value))
+  () => timeNotesApi.getTimeNotesDetail(Number(noteId.value)),
+  // deep：点赞按钮（TimeNotesLikeButton）直接改它里面的 isLiked / likeTimes；Nuxt 4 起 data 默认是 shallowRef，深层写入不触发更新
+  { deep: true }
 )
 
 // 详情不存在：服务端渲染时直接回真实的 404（后端连不上回 503），搜索引擎不会把「加载失败」页当成有效页面收录。

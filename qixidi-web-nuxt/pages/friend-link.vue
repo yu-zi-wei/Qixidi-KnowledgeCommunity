@@ -62,7 +62,7 @@
           <div class="fl-card-body">
             <h3 class="fl-card-name">{{ link.linkName }}</h3>
             <!-- 描述只展示一行，超出省略；完整内容放在 title 里悬停可见 -->
-            <p class="fl-card-desc text-ellipsis" v-if="link.linkIntro" :title="link.linkIntro">{{ link.linkIntro }}</p>
+            <p class="fl-card-desc text-ellipsis" v-if="link.linkIntro" :title="introText(link.linkIntro)">{{ introText(link.linkIntro) }}</p>
           </div>
           <!-- 外链角标：悬停时浮现 -->
           <n-icon class="fl-card-arrow" size="16"><ArrowUpRight /></n-icon>
@@ -97,7 +97,8 @@ const authDialogStore = useAuthDialogStore()
 const { data: articleData, pending: pendingArticle, execute: loadArticle } = await useAsyncData(
   'friend-link-article',
   () => articleApi.getArticleDetail(-12),
-  { immediate: false }
+  // deep：点赞后要直接改它里面的 isFabulous / likeTimes；Nuxt 4 起 data 默认是 shallowRef，深层写入不触发更新
+  { immediate: false, deep: true }
 )
 
 // 编辑文章
@@ -165,6 +166,9 @@ const { data: friendLinkData, pending: loadingList } = await useAsyncData(
   }
 )
 const friendLinks = computed(() => friendLinkData.value || [])
+// 简介是后台粘贴进来的，可能带换行。换行写进 title 属性后，浏览器解析 HTML 时会把 \r\n 规范成 \n，
+// 和客户端手里的原串对不上（水合告警），所以统一压成空格
+const introText = (intro: string) => intro.replace(/[\r\n\t]+/g, ' ').trim()
 
 // 切到友链申请时才拉取文章详情（数据已存在则跳过）
 watch(activeTab, (tab) => {

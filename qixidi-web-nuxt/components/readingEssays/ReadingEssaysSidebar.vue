@@ -88,8 +88,11 @@
     <div class="sidebar-card skeleton"></div>
   </aside>
 
-  <!-- 专辑选择器弹窗（客户端组件） -->
-  <AlbumSelectorClient v-model:show="showAlbumSelector" @select="handleSelectAlbumFromModal" />
+  <!-- 专辑选择器弹窗：只在浏览器里渲染。这里是显式 import 的 .client.vue，Nuxt 不会自动包成客户端组件，
+       服务端会把 n-modal 渲染成一个空 div，水合时和客户端对不上，所以外面再包一层 ClientOnly -->
+  <ClientOnly>
+    <AlbumSelectorClient v-model:show="showAlbumSelector" @select="handleSelectAlbumFromModal" />
+  </ClientOnly>
 </template>
 
 <script setup lang="ts">
@@ -110,6 +113,9 @@ const sidebarData = useState('reading-essays-sidebar-data', () => ({
   selectedAuthor: null as string | null,
   selectedAlbumName: '' as string  // 当前选中的专辑名称
 }))
+
+// 数据是随笔列表页写进来的；服务端渲染时等页面的请求结束再渲染，否则 SSR 出来只有骨架屏
+useSsrAsyncDataReady()
 
 // 标签展开状态
 const labelsExpanded = ref(true)

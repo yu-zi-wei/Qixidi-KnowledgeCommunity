@@ -5,7 +5,9 @@ import { join } from 'node:path'
 
 export default defineNuxtConfig({
     compatibilityDate: '2025-01-01',
-    devtools: {enabled: true},
+    // DevTools 面板保留，但关掉「授权 Nuxt DevTools」的一次性密码弹窗（@nuxt/devtools 4 默认开启，
+    // 每次都要去终端找 6 位码）；本地 dev 监听 127.0.0.1，关掉授权不影响安全
+    devtools: {enabled: true, disableAuthorization: true},
 
     // 开发服务器配置
     devServer: {
@@ -13,11 +15,6 @@ export default defineNuxtConfig({
         // 不设 host 时 Node 18+ 会把 localhost 解析成 IPv6 ::1，导致 127.0.0.1 连不上
         host: '127.0.0.1',
         port: 9007
-    },
-
-    // 禁用原生绑定（Windows 兼容性）
-    experimental: {
-        inlineSSRStyles: true
     },
 
     modules: [
@@ -40,22 +37,15 @@ export default defineNuxtConfig({
     },
 
     vite: {
-        plugins: [tailwindcss()],
-        build: {
-            rollupOptions: {
-                onwarn(warning, warn) {
-                    // 忽略特定警告
-                    if (warning.code === 'EVAL') return
-                    warn(warning)
-                }
-            }
-        }
+        plugins: [tailwindcss()]
     },
 
     typescript: {
         strict: true
     },
 
+    // 样式内联保持 Nuxt 4 默认（features.inlineStyles 只内联组件样式，全局 CSS 走带 hash 的 link）。
+    // 不要设成 true：会把下面这些全局 CSS 内联进每一页 HTML，实测单页 HTML gzip 从 ~34KB 涨到 ~86KB；走 link 命中缓存后不重复下载
     css: [
         // 字体策略：正文 = Inter（西文/数字）+ 思源黑体（中文），均自托管、按 unicode-range 分片按需加载
         // - Inter Variable：纯拉丁可变字体（带光学尺寸轴），拉丁子集 ~71KB；声明手写在 assets/css/fonts.css

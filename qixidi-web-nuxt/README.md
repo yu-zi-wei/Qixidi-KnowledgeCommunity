@@ -1,10 +1,10 @@
 # 栖息地 - 知识社区博客
 
-栖息地是一个基于 Nuxt 3 构建的知识社区博客系统，支持 SSR 渲染、深色主题切换、Markdown 编辑等功能。
+栖息地是一个基于 Nuxt 4 构建的知识社区博客系统，支持 SSR 渲染、深色主题切换、Markdown 编辑等功能。
 
 ## 技术栈
 
-- **框架**：Nuxt 3.21 + Vue 3.5
+- **框架**：Nuxt 4.7 + Vue 3.5
 - **UI 组件**：Naive UI
 - **状态管理**：Pinia
 - **样式**：Tailwind CSS 4 + CSS 变量
@@ -13,7 +13,7 @@
 
 ## 开发环境要求
 
-- Node.js >= 22.12.0
+- Node.js >= 22.22.3（或 >= 24.15.0，Nuxt 4.7 的要求）
 - npm >= 10.0.0
 
 ## 快速开始
@@ -31,7 +31,7 @@ npm run dev
 ## 项目结构
 
 ```
-qixidi-web-nuxt3/
+qixidi-web-nuxt/
 ├── assets/          # 静态资源
 │   ├── css/        # 样式文件（tailwind.css + main.css）
 │   └── images/     # 图片资源
@@ -90,7 +90,7 @@ qixidi-web-nuxt3/
 
 ### 服务器要求
 
-- Node.js >= 22.12.0
+- Node.js >= 22.22.3（或 >= 24.15.0，Nuxt 4.7 的要求）
 - PM2（全局安装）
 - Nginx（反向代理，可选）
 
