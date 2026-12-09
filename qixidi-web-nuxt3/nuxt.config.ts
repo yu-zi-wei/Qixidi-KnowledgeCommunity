@@ -24,7 +24,6 @@ export default defineNuxtConfig({
         '@bg-dev/nuxt-naiveui',
         '@pinia/nuxt',
         'pinia-plugin-persistedstate/nuxt',
-        '@vueuse/nuxt',
         '@nuxtjs/color-mode'
     ],
 
@@ -74,11 +73,17 @@ export default defineNuxtConfig({
 
     runtimeConfig: {
         apiBase: 'http://127.0.0.1:9001',
+        // SSR 页面缓存开关（server/middleware/page-cache.ts）：只在生产构建开启，开发时要能立刻看到改动。
+        // 线上应急关闭：环境变量 NUXT_SSR_PAGE_CACHE=false。
+        // 不用 import.meta.prod / NODE_ENV 判断——Nitro 运行时里 import.meta.prod 是 undefined（实测）
+        ssrPageCache: process.env.NODE_ENV === 'production',
         public: {
             apiBase: '/api',
             wsBase: 'http://127.0.0.1:9001',
             appName: 'qixidi-blog',
             siteName: '栖息地',
+            // 站点对外地址：规范链接、sitemap、RSS、分享卡片的绝对地址都从这里拼，不取请求头里的 Host
+            siteUrl: 'https://qixidi.top',
             piniaPluginPersistedstate: {
                 cookieOptions: {
                     maxAge: 60 * 60 * 24 * 300  // 300 天（浏览器上限400天）
@@ -98,12 +103,13 @@ export default defineNuxtConfig({
             },
             meta: [
                 {charset: 'utf-8'},
-                {name: 'viewport', content: 'width=device-width, initial-scale=1'},
-                {name: 'description', content: '栖息地 — 记录想法、分享灵感、沉淀时光的个人博客'}
+                {name: 'viewport', content: 'width=device-width, initial-scale=1'}
+                // 页面描述、规范链接、分享卡片由 composables/useSeo.ts 统一注入（app.vue 兜底，各页面按需覆盖）
             ],
             link: [
                 {rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg'},
-                {rel: 'alternate', type: 'application/rss+xml', title: '栖息地 RSS', href: '/rss.xml'}
+                {rel: 'alternate', type: 'application/rss+xml', title: '栖息地 RSS', href: '/rss.xml'},
+                {rel: 'sitemap', type: 'application/xml', href: '/sitemap.xml'}
             ]
         }
     },
@@ -114,8 +120,6 @@ export default defineNuxtConfig({
 
     // 混合渲染策略
     routeRules: {
-        // RSS 订阅 —— 纯 XML，不走 Vue 渲染
-        '/rss.xml': { ssr: false },
         // 前台展示页面 —— SSR（SEO 友好）
         '/': {ssr: true},
         '/latest': {ssr: true},
@@ -158,7 +162,18 @@ export default defineNuxtConfig({
                 target: 'http://127.0.0.1:9001',
                 changeOrigin: true
             }
-        }
+        },
+        // 服务端接口的缓存规则（放 Nitro 层，不参与页面路由规则校验）：
+        // swr = 过期前直接回缓存，过期后先回旧数据、后台刷新。RSS / 站点地图缓存 1 小时；
+        // 公共参考数据（导航 / 标签 / 站点信息 / 热门榜）缓存 5 分钟，SSR 不必每次都打后端。
+        // 只在生产构建启用：开发时要能立刻看到后台改的导航、站点信息
+        routeRules: process.env.NODE_ENV === 'production'
+            ? {
+                '/rss.xml': { swr: 3600 },
+                '/sitemap.xml': { swr: 3600 },
+                '/data/**': { swr: 300 }
+            }
+            : {}
     },
 
     hooks: {

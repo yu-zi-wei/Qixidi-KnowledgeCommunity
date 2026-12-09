@@ -31,10 +31,10 @@
 ### 开发环境
 
 ```bash
-pnpm install    # 安装依赖
-pnpm dev        # 启动开发服务器（端口 9007）
-pnpm build      # 构建生产包
-pnpm preview    # 本地预览生产包
+npm install     # 安装依赖
+npm run dev     # 启动开发服务器（端口 9007）
+npm run build   # 构建生产包（输出到 .output/）
+node .output/server/index.mjs  # 本地运行构建产物（默认 3000 端口，可用 PORT 指定）
 ```
 
 后端 API 通过 Nitro devProxy 代理：前端 `/api/*` → 后端 `http://127.0.0.1:9001/*`
@@ -51,21 +51,23 @@ qixidi-web-nuxt3/
 │   └── timeNotes/       # 时光小记（列表、详情、编辑器）
 ├── composables/         # 组合式函数（自动导入）
 │   ├── useApi.ts        # HTTP 客户端封装
-│   ├── useMarkdown.ts   # Markdown 渲染管线
+│   ├── useMarkdown.ts   # Markdown → HTML 统一入口（渲染链本体在 utils/markdown.ts，只在服务端跑）
+│   ├── useSeo.ts        # 页面 SEO（规范链接 / 分享卡片 / robots / JSON-LD）
 │   ├── useInfiniteScroll.ts  # 无限滚动 + 滚动位置恢复
 │   ├── useWebSocket.ts  # WebSocket 单例
 │   └── use*Api.ts       # 各业务域 API 封装（30+ 个）
 ├── layouts/             # 布局组件（6 个）
 ├── middleware/          # 路由中间件（auth, creator）
 ├── pages/               # 页面（文件路由，~50 个）
+├── server/              # Nitro 服务端：routes（RSS、站点地图、robots、/data 公共数据、/render Markdown 渲染）、middleware（页面缓存）
 ├── stores/              # Pinia 状态管理（6 个）
-└── utils/               # 工具函数（formatTime, emoji）
+└── utils/               # 工具函数（formatTime、markdown 渲染链、naiveTheme、rafThrottle）
 ```
 
 ### 部署
 
 ```bash
-pnpm build                # 输出到 .output/ 目录
+npm run build             # 输出到 .output/ 目录
 pm2 start ecosystem.config.cjs  # PM2 管理
 ```
 
