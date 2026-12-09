@@ -40,7 +40,7 @@ qixidi（栖息地博客）项目的 AI 开发导航入口。
 | 模块 | 说明 | 技术栈 | 状态 |
 |------|------|--------|------|
 | **qixidi-service** | 服务端 API | Spring Boot 4.0 + Java 17 | 活跃开发 |
-| **qixidi-web-nuxt3** | 门户网站 + 用户后台（SSR） | Nuxt 3 + Vue 3 + Naive UI | 活跃开发 |
+| **qixidi-web-nuxt** | 门户网站 + 用户后台（SSR） | Nuxt 4 + Vue 3 + Naive UI | 活跃开发 |
 | **qixidi-web-admin** | 管理后台（八大功能域主体已就绪，需求见其 docs/开发需求与设计.md） | Nuxt 3 + TS + Naive UI（全 CSR） | 活跃开发 |
 
 ### 业务功能
@@ -78,7 +78,7 @@ qixidi（栖息地博客）项目的 AI 开发导航入口。
 **更新位置**：
 - 通用规范 → `rules/common/code-basics.md`
 - 架构规范 → `rules/common/architecture.md`
-- 前端规范 → `rules/frontend/qixidi-web-nuxt3.md`
+- 前端规范 → `rules/frontend/qixidi-web-nuxt.md`
 - 后端规范 → `rules/backend/qixidi-service.md`
 - 前端特定 → `rules/frontend/*.md`
 - 后端特定 → `rules/backend/*.md`
@@ -202,11 +202,11 @@ qixidi（栖息地博客）项目的 AI 开发导航入口。
 | `rules/common/code-basics.md` | 通用编码规范 |
 | `rules/common/architecture.md` | 系统架构设计 |
 
-### 前端规则（Nuxt 3）
+### 前端规则（Nuxt）
 
 | 规则文件 | 职责 |
 |---------|------|
-| `rules/frontend/qixidi-web-nuxt3.md` | 门户 Nuxt 3 开发规范（SSR） |
+| `rules/frontend/qixidi-web-nuxt.md` | 门户 Nuxt 4 开发规范（SSR） |
 | `rules/frontend/qixidi-web-admin.md` | 管理后台规范（全 CSR、表格列 render 样式、页面骨架） |
 | `rules/frontend/global-component-management.md` | 全局组件状态管理 |
 
@@ -217,7 +217,7 @@ qixidi（栖息地博客）项目的 AI 开发导航入口。
 | `rules/backend/qixidi-service.md` | Spring Boot 开发规范 |
 
 **加载方式**：
-- `qixidi-web-nuxt3.md` 使用 glob 模式自动加载：`qixidi-web-nuxt3/**`
+- `qixidi-web-nuxt.md` 使用 glob 模式自动加载：`qixidi-web-nuxt/**`
 - 其他规则按需手动加载
 
 ---

@@ -122,7 +122,7 @@ description: 【SKILL编写指南】在创建任何新业务模块的Skill之前
 - [ ] **是否支持深色模式？**（切换主题测试）
 - [ ] **组件是否过度拆分？**（复用 < 2 次或逻辑简单不应抽取）
 - [ ] **是否使用了正确的 API 调用方法？**（分页用 getPage，非分页用 get/post/put/delete）
-- [ ] **是否违反了其他 Rules？**（architecture.md, code-basics.md, qixidi-web-nuxt3.md）
+- [ ] **是否违反了其他 Rules？**（architecture.md, code-basics.md, qixidi-web-nuxt.md）
 
 **质量 > 速度**：多花时间理解业务，少花时间反复修改。
 
@@ -175,7 +175,7 @@ description: 【SKILL编写指南】在创建任何新业务模块的Skill之前
 ### 包路径
 ```
 后端：qixidi-serviceqixidi-business/src/main/java/com/qixidi/business/[模块]/
-前端：qixidi-web-nuxt3/components/[模块]/、pages/[模块]/
+前端：qixidi-web-nuxt/components/[模块]/、pages/[模块]/
 ```
 
 ### 关键文件（后端）

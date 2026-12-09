@@ -2,7 +2,7 @@
  * 生成 README 用技术架构图 SVG（qixidi 模块化单体 · 三端接入）
  *
  * 用法：node docs/tools/gen-arch-svg.cjs   → img/技术架构图.svg
- * 构图：接入层（Nuxt3 门户 / Vue2 旧后台 / AI Agent·MCP 莓红强调）
+ * 构图：接入层（Nuxt4 门户 / Vue2 旧后台 / AI Agent·MCP 莓红强调）
  *       → 应用层 qixidi-service（Spring Boot 4 模块化单体，8 模块四行）
  *       → 数据层（MySQL / Redis / OSS）
  * 与 gen-mindmap-svg.cjs 同一视觉语言：暖纸底、栖息地绿、AI/MCP 一律莓红。
@@ -80,7 +80,7 @@ const yAccess = 72;
 const hAccess = 62;
 layerTitle(PAD, yAccessTitle, GREEN, '接入层', '浏览器 / AI Agent 三端入口');
 const access = [
-  { title: '门户 + 用户后台', sub: 'qixidi-web-nuxt3 · Nuxt 3 · SSR', berry: false },
+  { title: '门户 + 用户后台', sub: 'qixidi-web-nuxt · Nuxt 4 · SSR', berry: false },
   { title: '旧版管理后台', sub: 'qixidi-web-admin · Vue 2 · 维护模式', berry: false },
   { title: 'AI Agent', sub: 'Claude Code 等 · 以用户身份创作', berry: true },
 ];

@@ -1,6 +1,6 @@
 # 部署配置规范
 
-qixidi-web-nuxt3 生产环境部署的强制规范。
+qixidi-web-nuxt 生产环境部署的强制规范。
 
 ---
 

@@ -12,7 +12,7 @@ description: 【RULES管理指南】本文档说明如何编写、更新和维�
 │   ├── architecture.md     # 系统架构设计
 │   └── code-basics.md      # 通用编码规范
 ├── frontend/               # 前端规则
-│   ├── qixidi-web-nuxt3.md # Nuxt 3 开发规范
+│   ├── qixidi-web-nuxt.md # Nuxt 4 开发规范
 │   └── global-component-management.md  # 全局组件状态管理
 └── backend/                # 后端规则
     └── qixidi-service.md  # Spring Boot 开发规范
@@ -27,11 +27,11 @@ description: 【RULES管理指南】本文档说明如何编写、更新和维�
 | `rules/common/architecture.md` | 前后端架构设计、分层架构、模块划分 | 架构设计 |
 | `rules/common/code-basics.md` | 命名规范、注释规范、错误处理规范、类型安全 | 所有代码编写 |
 
-### 前端规则（Nuxt 3）
+### 前端规则（Nuxt）
 
 | 文件 | 职责 | 适用对象 |
 |------|------|----------|
-| `rules/frontend/qixidi-web-nuxt3.md` | Nuxt 3、SSR/CSR、主题切换、API 调用、组件规范 | 前端开发 |
+| `rules/frontend/qixidi-web-nuxt.md` | Nuxt 4、SSR/CSR、主题切换、API 调用、组件规范 | 前端开发 |
 | `rules/frontend/global-component-management.md` | 全局组件状态管理（弹窗、对话框等） | 前端开发 |
 
 ### 后端规则（Spring Boot）

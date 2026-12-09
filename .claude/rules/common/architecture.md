@@ -9,14 +9,14 @@
 **前后端分离架构**：
 
 ```
-用户 → 前端（Nuxt 3） → API 网关 → 后端（Spring Boot） → 数据库
+用户 → 前端（Nuxt） → API 网关 → 后端（Spring Boot） → 数据库
 ```
 
 ### 技术选型
 
 | 层级 | 技术选型 |
 |------|----------|
-| 门户前端 | qixidi-web-nuxt3 · Nuxt 3 + Vue 3 + Naive UI（SSR） |
+| 门户前端 | qixidi-web-nuxt · Nuxt 4 + Vue 3 + Naive UI（SSR） |
 | 管理后台前端 | qixidi-web-admin · Nuxt 3 + TS + Naive UI（全 CSR） |
 | 状态管理 | Pinia |
 | 后端 | Spring Boot 4.0 + Java 17 |
@@ -34,13 +34,13 @@
 
 | 应用 | 渲染 | 职责 |
 |------|------|------|
-| qixidi-web-nuxt3 | SSR 为主（交互页按需 CSR） | 门户 + 用户后台 |
+| qixidi-web-nuxt | SSR 为主（交互页按需 CSR） | 门户 + 用户后台 |
 | qixidi-web-admin | 全 CSR（routeRules 关闭 SSR） | 管理后台（八大功能域，AdminListPage 骨架） |
 
 ### 门户目录结构
 
 ```
-qixidi-web-nuxt3/
+qixidi-web-nuxt/
 ├── assets/          # 静态资源
 ├── components/      # 公共组件
 ├── composables/     # 组合式函数（自动导入）

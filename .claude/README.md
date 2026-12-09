@@ -41,7 +41,7 @@
 
 ### 前端规则（rules/frontend/）
 
-- **[qixidi-web-nuxt3.md](rules/frontend/qixidi-web-nuxt3.md)** - Nuxt 3 开发规范
+- **[qixidi-web-nuxt.md](rules/frontend/qixidi-web-nuxt.md)** - Nuxt 4 开发规范
 - **[global-component-management.md](rules/frontend/global-component-management.md)** - 全局组件状态管理
 
 ### 后端规则（rules/backend/）

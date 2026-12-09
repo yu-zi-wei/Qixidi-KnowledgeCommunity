@@ -6,7 +6,7 @@
 
 Nuxt 3 + TypeScript + Naive UI + Pinia（persistedstate）+ Tailwind 4 + @vicons/tabler
 
-与门户（qixidi-web-nuxt3）同栈，全 CSR 渲染（无 SEO 诉求），dev 通过 `/api` 代理到本地后端。
+与门户（qixidi-web-nuxt）同栈，全 CSR 渲染（无 SEO 诉求），dev 通过 `/api` 代理到本地后端。
 
 ## 启动
 

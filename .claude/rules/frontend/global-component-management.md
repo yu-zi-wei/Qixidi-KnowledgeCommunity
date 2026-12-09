@@ -154,7 +154,7 @@ export default defineNuxtRouteMiddleware(() => {
 
 ---
 
-## 与 Nuxt 3 SSR 的兼容性
+## 与 Nuxt SSR 的兼容性
 
 **为什么选择 Pinia Store 而不是 useState**：
 

@@ -172,4 +172,4 @@ authDialogStore.hideLoginDialog()
 
 ## 相关规则文件
 - `rules/frontend/global-component-management.md` - 全局组件状态管理规范
-- `rules/frontend/qixidi-web-nuxt3.md` - Nuxt 3 开发规范
+- `rules/frontend/qixidi-web-nuxt.md` - Nuxt 4 开发规范

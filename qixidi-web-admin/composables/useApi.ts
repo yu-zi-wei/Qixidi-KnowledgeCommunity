@@ -10,7 +10,7 @@ const isSessionInvalid = (error: any) =>
   error?.statusCode === 401 || String(error?.statusMessage || '').includes('登录失效');
 
 /**
- * API 请求封装（qixidi-service 对接，与前台 qixidi-web-nuxt3 同款语义）
+ * API 请求封装（qixidi-service 对接，与前台 qixidi-web-nuxt 同款语义）
  *
  * 管理后台全 CSR，统一走 public.apiBase（dev 经 devProxy / 生产经 nginx 反代）
  * - 非分页 { code, msg, data }：get/post/put/delete 自动解包 data

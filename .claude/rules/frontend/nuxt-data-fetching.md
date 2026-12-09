@@ -1,6 +1,6 @@
-# Nuxt 3 数据获取规范
+# Nuxt 数据获取规范
 
-栖息地博客 Nuxt 3 数据获取的最佳实践和常见陷阱。
+栖息地博客（门户，Nuxt 4）数据获取的最佳实践和常见陷阱。
 
 ---
 
@@ -31,7 +31,7 @@ onMounted(async () => {
 
 **根本原因**：
 - Vue 3 的 `<script setup>` 编译器为每个 `await` 自动保存/恢复 `currentInstance`
-- 但 `await Promise.all([...])` 是**组合 await**，在 Nuxt 3 的 useAsyncData 模式下注册 onMounted 的时序被破坏
+- 但 `await Promise.all([...])` 是**组合 await**，在 Nuxt 的 useAsyncData 模式下注册 onMounted 的时序被破坏
 - onMounted 静默失败（不抛错，但回调永远不会被调用）
 
 **症状**：SSR 失败时，payload 中数据为空，但 onMounted 中的 refresh 永远不会执行，客户端不会自动重新获取数据。
@@ -61,7 +61,7 @@ onMounted(async () => {
 ```
 
 **性能说明**：顺序 await 看似比 Promise.all 慢，但：
-- Nuxt 3 的 useAsyncData 在 SSR 中会自动并行执行 handler
+- Nuxt 的 useAsyncData 在 SSR 中会自动并行执行 handler
 - 关键是保证 onMounted 等生命周期 hook 正确注册
 - 不要为了并行性能牺牲正确性
 

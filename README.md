@@ -13,7 +13,7 @@
 
 这是 **AI 时代的知识社区和博客**：除了常规的创作与社交，你可以把自己的账号安全地交给 AI agent——创建一个 API key，Claude Code 等 agent 即可通过 MCP 协议以你的身份写文章、发小记、上传配图、管理内容，并遵循平台官方写作规范与你的个人写作偏好。AI 帮你写，你来审。
 
-技术上，后端 Spring Boot 4 + Java 17 + Spring AI2.0 前端 Nuxt 3 + Vue 3 + Naive UI，全程 AI 驱动开发。
+技术上，后端 Spring Boot 4 + Java 17 + Spring AI2.0 前端 Nuxt + Vue 3 + Naive UI（门户 Nuxt 4，管理后台 Nuxt 3），全程 AI 驱动开发。
 
 ### 网站地址：https://qixidi.top/
 
@@ -58,7 +58,7 @@ qixidi/
 │   │
 │   └── db  # 数据库增量变更脚本（全量初始化脚本在 deploy/db/ 下）
 │
-├── qixidi-web-nuxt3  # 门户 + 用户后台（Nuxt 3 SSR）
+├── qixidi-web-nuxt  # 门户 + 用户后台（Nuxt 4 SSR）
 │
 └── qixidi-web-admin  # 管理后台（Nuxt 3 + Naive UI，全 CSR 静态部署）
 ```

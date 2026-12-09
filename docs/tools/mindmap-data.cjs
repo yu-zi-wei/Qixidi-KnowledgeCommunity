@@ -1,5 +1,5 @@
 /**
- * 脑图数据源：front = 前台功能（qixidi-web-nuxt3）/ admin = 后台功能（qixidi-web-admin）
+ * 脑图数据源：front = 前台功能（qixidi-web-nuxt）/ admin = 后台功能（qixidi-web-admin）
  *
  * 结构约定：
  * - children 顺序即渲染顺序，前 split 个分支排右侧，其余排左侧
@@ -7,11 +7,11 @@
  * - label 中的括号一律全角（），半角 () 保留给未来扩展
  */
 module.exports = {
-  /* ---------------- 前台：按 qixidi-web-nuxt3 实际路由核对，2026-10-29 ---------------- */
+  /* ---------------- 前台：按 qixidi-web-nuxt 实际路由核对，2026-10-29 ---------------- */
   front: {
     key: '前台功能',
     label: '栖息地前台',
-    note: 'qixidi-web-nuxt3 · 52 个页面逐一核对 · 2026-10',
+    note: 'qixidi-web-nuxt · 52 个页面逐一核对 · 2026-10',
     split: 5,
     children: [
       // 右侧 5 分支：内容消费 → 创作 → AI → 账号

@@ -68,4 +68,4 @@
 ## ⚠️ 命名注意事项
 
 - **`CommentSection` 名字已被 `components/article/CommentSection.vue` 占用**（Nuxt 自动导入按文件名），通用组件只能叫 `ThreadedCommentSection`
-- 组件类名统一 `tcs-` 前缀，禁止用 `.comment-item` 等通用类名（scoped CSS 注入顺序问题，见 rules/frontend/qixidi-web-nuxt3.md）
+- 组件类名统一 `tcs-` 前缀，禁止用 `.comment-item` 等通用类名（scoped CSS 注入顺序问题，见 rules/frontend/qixidi-web-nuxt.md）
