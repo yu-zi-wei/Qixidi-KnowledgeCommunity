@@ -199,7 +199,7 @@ const handleDelete = async () => {
 }
 </style>
 
-<style>
+<style scoped>
 .feedback-detail-modal {
   width: 90vw;
   max-width: 720px;

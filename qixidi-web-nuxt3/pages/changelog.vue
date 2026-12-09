@@ -63,11 +63,11 @@ interface RenderedRelease {
 definePageMeta({ showTabBar: false })
 
 useHead({
-  title: '版本迭代',
   bodyAttrs: {
     class: 'page-changelog'
   }
 })
+useSeo({ title: '版本迭代', description: '栖息地的版本迭代记录。' })
 
 const { renderMarkdown } = useMarkdown()
 
@@ -120,16 +120,19 @@ const handleScroll = () => {
   activeIndex.value = current
 }
 
+// 滚动回调合并到下一帧执行（每次都要遍历版本块读布局）
+const onScroll = rafThrottle(handleScroll)
+
 onMounted(() => {
   handleScroll()
-  window.addEventListener('scroll', handleScroll, { passive: true })
+  window.addEventListener('scroll', onScroll, { passive: true })
   onUnmounted(() => {
-    window.removeEventListener('scroll', handleScroll)
+    window.removeEventListener('scroll', onScroll)
   })
 })
 </script>
 
-<style>
+<style scoped>
 .changelog-page {
   display: flex;
   flex-direction: column;
@@ -300,9 +303,6 @@ onMounted(() => {
 
 /* ===== 移动端：隐藏左侧导航，内容单栏 ===== */
 @media (max-width: 768px) {
-  body.page-changelog .home-main {
-    padding-top: 70px !important;
-  }
 
   .changelog-nav {
     display: none;
@@ -318,6 +318,16 @@ onMounted(() => {
 
   .release-name {
     font-size: var(--text-base);
+  }
+}
+</style>
+
+<!-- 非 scoped：给父布局打补丁的规则（body.page-xxx），必须保持全局 -->
+<style>
+/* 只在窄屏生效：桌面端给内容区加这段上内边距，会把导航栏整体往下顶 */
+@media (max-width: 768px) {
+  body.page-changelog .home-main {
+    padding-top: 70px !important;
   }
 }
 </style>

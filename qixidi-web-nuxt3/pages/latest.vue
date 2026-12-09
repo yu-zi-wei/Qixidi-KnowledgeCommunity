@@ -1,5 +1,6 @@
 <template>
   <div>
+    <h1 class="sr-only">最新文章</h1>
     <ArticleList
       :articles="articleList"
       :loading="loadingMore"
@@ -18,7 +19,7 @@ definePageMeta({
   sidebar: 'home'
 })
 
-useHead({ title: '最新' })
+useSeo({ title: '最新', description: '栖息地最新发布的文章，按发布时间排序。' })
 
 const pageMeta = useState('pageMeta')
 pageMeta.value = {

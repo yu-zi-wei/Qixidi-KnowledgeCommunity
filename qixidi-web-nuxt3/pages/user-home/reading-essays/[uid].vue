@@ -118,7 +118,7 @@ const handlePageChange = (page: number) => {
 }
 </script>
 
-<style>
+<style scoped>
 .reading-essays-page {
   display: flex;
   flex-direction: column;

@@ -1,5 +1,6 @@
 <template>
   <div class="friend-link-page">
+    <h1 class="sr-only">友情链接</h1>
     <!-- 简单 tab 切换 -->
     <div class="fl-tabs">
       <button
@@ -55,7 +56,7 @@
           class="fl-card"
         >
           <div class="fl-card-avatar">
-            <img v-if="link.linkAvatar" :src="link.linkAvatar" :alt="link.linkName" />
+            <img v-if="link.linkAvatar" :src="link.linkAvatar" :alt="link.linkName" loading="lazy" decoding="async" />
             <span v-else class="fl-card-avatar-placeholder">{{ link.linkName?.charAt(0) }}</span>
           </div>
           <div class="fl-card-body">
@@ -79,11 +80,11 @@ import { ArrowUpRight } from '@vicons/tabler'
 definePageMeta({ showTabBar: false })
 
 useHead({
-  title: '友链',
   bodyAttrs: {
     class: 'page-friend-link'
   }
 })
+useSeo({ title: '友链', description: '栖息地的友情链接，欢迎交换友链。' })
 
 const activeTab = ref('list')
 
@@ -171,7 +172,7 @@ watch(activeTab, (tab) => {
 })
 </script>
 
-<style>
+<style scoped>
 .friend-link-page {
   display: flex;
   flex-direction: column;
@@ -272,7 +273,7 @@ watch(activeTab, (tab) => {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) var(--fl-ring), transparent);
 }
 
-.fl-card-avatar img {
+.fl-card-avatar :deep(img) {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -326,7 +327,11 @@ watch(activeTab, (tab) => {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+</style>
 
+<!-- 非 scoped：给父布局打补丁的规则（body.page-xxx），必须保持全局 -->
+<style>
+/* 只在窄屏生效：桌面端给内容区加这段上内边距，会把导航栏整体往下顶 */
 @media (max-width: 768px) {
   body.page-friend-link .home-main {
     padding-top: 60px !important;

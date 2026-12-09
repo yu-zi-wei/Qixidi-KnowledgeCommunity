@@ -46,11 +46,11 @@ definePageMeta({
 })
 
 useHead({
-  title: '时光小记',
   bodyAttrs: {
     class: 'page-time-notes'
   }
 })
+useSeo({ title: '时光小记', description: '时光小记：用一句话、一张照片，记下当时的心情与瞬间。' })
 
 const route = useRoute()
 const router = useRouter()
@@ -117,9 +117,12 @@ const handleScroll = () => {
   }
 }
 
+// 滚动回调合并到下一帧执行（滚动事件一帧能触发多次）
+const onScroll = rafThrottle(handleScroll)
+
 onMounted(() => {
   if (import.meta.client) {
-    window.addEventListener('scroll', handleScroll, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
     // 初始化时计算一次
     handleScroll()
     // 移动端检测
@@ -130,7 +133,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   if (import.meta.client) {
-    window.removeEventListener('scroll', handleScroll)
+    window.removeEventListener('scroll', onScroll)
   }
 })
 

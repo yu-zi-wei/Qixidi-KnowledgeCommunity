@@ -31,7 +31,7 @@
         <div class="follow-user-list" v-else>
           <div v-for="user in userList" :key="user.uuid" class="follow-user-card">
             <NuxtLink :to="`/user-home/article/${user.uuid}`" target="_blank" class="follow-user-avatar">
-              <img v-if="(user as FollowUserVo).avatar" :src="(user as FollowUserVo).avatar" :alt="(user as FollowUserVo).nickname" />
+              <img v-if="(user as FollowUserVo).avatar" :src="(user as FollowUserVo).avatar" :alt="(user as FollowUserVo).nickname" loading="lazy" decoding="async" />
               <div v-else class="follow-user-avatar-placeholder">
                 <n-icon size="20"><User /></n-icon>
               </div>
@@ -148,7 +148,7 @@ const { data: tagList, pending: pendingTags } = useAsyncData(
 const pending = computed(() => pendingUsers.value || pendingTags.value)
 </script>
 
-<style>
+<style scoped>
 .follow-page {
   display: flex;
   flex: 1;
@@ -267,7 +267,7 @@ const pending = computed(() => pendingUsers.value || pendingTags.value)
   flex-shrink: 0;
 }
 
-.follow-user-avatar img {
+.follow-user-avatar :deep(img) {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -437,7 +437,7 @@ const pending = computed(() => pendingUsers.value || pendingTags.value)
   margin-top: auto;
 }
 
-.follow-tag-meta span {
+.follow-tag-meta :deep(span) {
   display: flex;
   align-items: center;
   gap: 3px;

@@ -43,11 +43,17 @@ const articleListRef = ref<InstanceType<typeof CommonArticleList> | null>(null)
 const pageSize = 20
 
 // --- 收藏夹详情 ---
-const { data: collectionData } = await useAsyncData(
+const { data: collectionData, error: collectionError } = await useAsyncData(
   `collection-detail-${collectionId.value}`,
   () => collectionApi.getCollectionDetail(collectionId.value),
   { server: true }
 )
+
+// 详情不存在：服务端渲染时直接回真实的 404（后端连不上回 503），搜索引擎不会把「加载失败」页当成有效页面收录。
+// 浏览器里站内跳转进来时仍走页面内的错误态
+if (import.meta.server && !collectionData.value) {
+  throw createError({ statusCode: resolveDetailStatus(collectionError.value), statusMessage: '收藏夹不存在' })
+}
 
 // --- 用户信息 ---
 const { data: userInfo } = await useAsyncData(
@@ -142,10 +148,9 @@ onMounted(() => {
 })
 
 // SEO
-useHead(() => ({
-  title: collectionData.value?.collectionName ? `收藏夹详情-${collectionData.value.collectionName}` : '收藏夹',
-  meta: [
-    { name: 'description', content: collectionData.value?.collectionIntroduce || collectionData.value?.collectionName || '' }
-  ]
-}))
+useSeo({
+  title: () => (collectionData.value?.collectionName ? `收藏夹详情-${collectionData.value.collectionName}` : '收藏夹'),
+  description: () => collectionData.value?.collectionIntroduce || collectionData.value?.collectionName || undefined,
+  noindex: () => !collectionData.value
+})
 </script>

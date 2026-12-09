@@ -1,5 +1,6 @@
 <template>
   <div class="reading-essays-detail-page">
+    <h1 v-if="essay" class="sr-only">{{ essay.content.substring(0, 50) }}</h1>
     <!-- 内容区域 -->
     <main class="detail-main">
       <!-- 加载状态 -->
@@ -62,13 +63,30 @@ const isOwner = computed(() => {
   return essay.value.uid === authStore.user.uuid
 })
 
-const { data: essay, pending, error, refresh } = await useAsyncData(
+const { data: essay, pending, error: essayError, refresh } = await useAsyncData(
   () => `reading-essays-detail-${essayId.value}`,
   () => readingEssaysApi.getReadingEssaysDetail(essayId.value)
 )
 
-useHead({
-  title: () => essay.value?.content?.substring(0, 50) || '随笔详情'
+// 详情不存在：服务端渲染时直接回真实的 404（后端连不上回 503），搜索引擎不会把「加载失败」页当成有效页面收录。
+// 浏览器里站内跳转进来时仍走页面内的错误态
+if (import.meta.server && !essay.value) {
+  throw createError({ statusCode: resolveDetailStatus(essayError.value), statusMessage: '随笔不存在' })
+}
+
+useSeo({
+  title: () => essay.value?.content?.substring(0, 50) || '随笔详情',
+  description: () => essay.value?.content?.replace(/\s+/g, ' ').trim() || undefined,
+  type: 'article',
+  article: () => (essay.value
+    ? {
+        publishedTime: essay.value.createTime,
+        modifiedTime: essay.value.updateTime || essay.value.createTime,
+        author: essay.value.author || essay.value.nickname
+      }
+    : undefined),
+  // 不公开的随笔（私有 / 仅关注可看）不给搜索引擎看
+  noindex: () => !essay.value || essay.value.dictumState !== 1
 })
 
 const copyShareLink = async () => {

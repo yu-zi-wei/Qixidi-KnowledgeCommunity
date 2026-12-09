@@ -3,7 +3,7 @@
     <!-- 标题 -->
     <div class="list-header">
       <div class="list-header-left">
-        <h2 class="list-title">时光小记</h2>
+        <h1 class="list-title">时光小记</h1>
         <NuxtLink to="/album" class="album-link">
           <Photo class="album-link-icon" />
           小记相册

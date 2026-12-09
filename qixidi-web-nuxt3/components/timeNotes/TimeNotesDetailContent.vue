@@ -15,10 +15,10 @@
         </template>
       </div>
 
-      <!-- 第二行：标题 -->
-      <h2 v-if="note.title" class="detail-title">
+      <!-- 第二行：标题（页面主标题） -->
+      <h1 v-if="note.title" class="detail-title">
         {{ note.title }}
-      </h2>
+      </h1>
     </div>
 
     <!-- 内容区域 -->

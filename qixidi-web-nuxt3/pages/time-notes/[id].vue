@@ -1,5 +1,7 @@
 <template>
   <div class="time-notes-detail-page">
+    <!-- 没写标题的小记：正文里的标题才是可见的主标题，这里补一个给屏幕阅读器和搜索引擎 -->
+    <h1 v-if="note && !note.title" class="sr-only">时光小记</h1>
     <!-- 内容区域 -->
     <main class="detail-main">
       <div class="detail-column">
@@ -72,13 +74,30 @@ const isOwner = computed(() => {
   return note.value.uid === authStore.user.uuid
 })
 
-const { data: note, pending, error, refresh } = await useAsyncData(
+const { data: note, pending, error: noteError, refresh } = await useAsyncData(
   () => `time-notes-detail-${noteId.value}`,
   () => timeNotesApi.getTimeNotesDetail(Number(noteId.value))
 )
 
-useHead({
-  title: () => note.value?.title || note.value?.content?.substring(0, 50) || '时光小记详情'
+// 详情不存在：服务端渲染时直接回真实的 404（后端连不上回 503），搜索引擎不会把「加载失败」页当成有效页面收录。
+// 浏览器里站内跳转进来时仍走页面内的错误态
+if (import.meta.server && !note.value) {
+  throw createError({ statusCode: resolveDetailStatus(noteError.value), statusMessage: '时光小记不存在' })
+}
+
+useSeo({
+  title: () => note.value?.title || note.value?.content?.substring(0, 50) || '时光小记详情',
+  // 描述：正文去掉代码块、图片和 Markdown 符号后的前 160 字
+  description: () =>
+    (note.value?.content || '')
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+      .replace(/#>*`~_\[\]()!|-]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim() || undefined,
+  type: 'article',
+  article: () => (note.value ? { publishedTime: note.value.recordTime } : undefined),
+  noindex: () => !note.value
 })
 
 // 分享小记（标题可为空 → 截取正文兜底，与 useHead 的标题语义一致）

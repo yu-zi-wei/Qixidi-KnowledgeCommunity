@@ -126,11 +126,17 @@ const readingEssaysApi = useReadingEssaysApi()
 const pageSize = 18
 
 // --- 专辑详情 ---
-const { data: albumData, pending, error } = await useAsyncData(
+// 详情在 SSR 阶段取：页面标题 / 描述 / 分享卡片能直出，专辑不存在时服务端直接回 404
+const { data: albumData, pending, error: albumError } = await useAsyncData(
   `album-detail-${albumId.value}`,
-  () => readingEssaysApi.getAlbumDetail(albumId.value) as Promise<ReadingEssaysAlbum>,
-  { server: false }
+  () => readingEssaysApi.getAlbumDetail(albumId.value) as Promise<ReadingEssaysAlbum>
 )
+
+// 详情不存在：服务端渲染时直接回真实的 404（后端连不上回 503），搜索引擎不会把「加载失败」页当成有效页面收录。
+// 浏览器里站内跳转进来时仍走页面内的错误态
+if (import.meta.server && !albumData.value) {
+  throw createError({ statusCode: resolveDetailStatus(albumError.value), statusMessage: '随笔专辑不存在' })
+}
 
 // --- 随笔列表 ---
 const pageNum = ref(1)
@@ -173,12 +179,12 @@ watch(() => albumData.value?.id, (id) => {
 }, { immediate: true })
 
 // SEO
-useHead(() => ({
-  title: albumData.value?.name ? `专辑详情-${albumData.value.name}` : '专辑',
-  meta: [
-    { name: 'description', content: albumData.value?.briefIntroduction || albumData.value?.name || '' }
-  ]
-}))
+useSeo({
+  title: () => (albumData.value?.name ? `专辑详情-${albumData.value.name}` : '随笔专辑'),
+  description: () => albumData.value?.briefIntroduction || albumData.value?.name || undefined,
+  image: () => albumData.value?.cover || undefined,
+  noindex: () => !albumData.value
+})
 </script>
 
 <style scoped>

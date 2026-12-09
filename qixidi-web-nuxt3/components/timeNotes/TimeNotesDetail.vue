@@ -150,8 +150,8 @@ const copyShareLink = () => {
 </style>
 
 <!-- 非 scoped 样式：修复按钮 focus 状态 -->
-<style>
-.detail-actions .n-button:not(:hover):not(:active):not(:focus-visible) {
+<style scoped>
+.detail-actions :deep(.n-button:not(:hover):not(:active):not(:focus-visible)) {
   background-color: transparent !important;
 }
 </style>

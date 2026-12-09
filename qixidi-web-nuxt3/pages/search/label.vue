@@ -51,7 +51,7 @@ onMounted(() => searchLabels())
 watch(() => authStore.isLoggedIn, () => { if (keyword.value) searchLabels() })
 </script>
 
-<style>
+<style scoped>
 .search-loading,
 .search-empty {
   display: flex;

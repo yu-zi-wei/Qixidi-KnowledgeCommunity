@@ -71,7 +71,7 @@ const hasMeta = computed(() => !!(props.groupName || props.albumName || visibleL
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 9px;
+  padding: 4px 9px;
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--color-ink) 7%, transparent);
   font-size: var(--text-2xs);
@@ -89,7 +89,7 @@ const hasMeta = computed(() => !!(props.groupName || props.albumName || visibleL
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 9px;
+  padding: 4px 9px;
   border-radius: var(--radius-full);
   background: var(--color-primary-light);
   font-size: var(--text-2xs);

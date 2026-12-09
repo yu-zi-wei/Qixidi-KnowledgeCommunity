@@ -257,7 +257,8 @@ const pageTitle = computed(() => {
   return menuName ? `个人主页-${menuName}` : '个人主页'
 })
 
-useHead(() => ({ title: pageTitle.value }))
+// 规范链接、描述、分享卡片走 useSeo 兜底，标题沿用 pageTitle
+useSeo({ title: () => pageTitle.value })
 
 // 关注
 const followApi = useFollowApi()

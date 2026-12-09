@@ -61,7 +61,7 @@ onMounted(() => {
 })
 </script>
 
-<style>
+<style scoped>
 .search-page {
   display: flex;
   flex-direction: column;
@@ -119,8 +119,8 @@ onMounted(() => {
   min-height: 400px;
 }
 
-.search-loading,
-.search-empty {
+:deep(.search-loading),
+:deep(.search-empty) {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -158,7 +158,13 @@ onMounted(() => {
 }
 </style>
 
+<style scoped>
+
+</style>
+
+<!-- 非 scoped：给父布局打补丁的规则（body.page-xxx），必须保持全局 -->
 <style>
+/* 只在窄屏生效：桌面端给内容区加这段上内边距，会把导航栏整体往下顶 */
 @media (max-width: 768px) {
   body.page-search .home-main {
     padding-top: 70px !important;

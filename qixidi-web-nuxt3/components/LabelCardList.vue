@@ -98,7 +98,7 @@ const handleToggle = async (item: LabelItem) => {
 }
 </script>
 
-<style>
+<style scoped>
 .label-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -121,7 +121,7 @@ const handleToggle = async (item: LabelItem) => {
 }
 
 /* 标签封面是内联 SVG，自带 width / height 属性（多为 48），必须撑满容器，否则会被 44px 的容器裁掉一角 */
-.label-card-cover > svg {
+.label-card-cover > :deep(svg) {
   width: 100%;
   height: 100%;
   display: block;
@@ -168,7 +168,7 @@ const handleToggle = async (item: LabelItem) => {
   margin-top: 4px;
 }
 
-.label-card-meta span {
+.label-card-meta :deep(span) {
   display: flex;
   align-items: center;
   gap: 3px;

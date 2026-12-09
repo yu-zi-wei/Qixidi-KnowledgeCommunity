@@ -147,16 +147,14 @@ const handleEdit = () => {
 
 // SEO 设置
 useHead({
-  title: () => article.value?.articleTitle || '关于作者',
-  meta: [
-    {
-      name: 'description',
-      content: () => article.value?.articleAbstract || `了解${siteName}博客作者`
-    }
-  ],
   bodyAttrs: {
     class: 'page-regarding'
   }
+})
+useSeo({
+  title: () => article.value?.articleTitle || '关于作者',
+  description: () => article.value?.articleAbstract || `了解${siteName}博客作者`,
+  type: 'article'
 })
 
 // 页面挂载时滚动到顶部

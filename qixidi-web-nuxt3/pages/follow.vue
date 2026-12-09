@@ -3,7 +3,9 @@
     <!-- 未登录提示 -->
     <div v-if="!authStore.isLoggedIn" class="login-prompt-card">
       <div class="login-prompt-content">
-        <Icon name="mdi:lock-outline" size="32" class="lock-icon" />
+        <n-icon :size="32" class="lock-icon">
+          <Lock />
+        </n-icon>
         <h3>需要登录</h3>
         <p>登录后查看关注用户的文章动态</p>
         <button class="login-btn-prompt" @click="authDialogStore.showLoginDialog('/follow')">
@@ -16,7 +18,9 @@
       <!-- 关注用户列表（横向滚动） -->
       <div class="follow-users-card">
         <div class="follow-header">
-          <Icon name="mdi:heart-outline" size="16" />
+          <n-icon :size="16">
+            <Heart />
+          </n-icon>
           <span>关注列表</span>
         </div>
 
@@ -28,7 +32,7 @@
             target="_blank"
             class="follow-user-item"
           >
-            <img :src="user.avatar" :alt="user.nickname" class="follow-avatar" />
+            <img :src="user.avatar" :alt="user.nickname" class="follow-avatar" loading="lazy" decoding="async" />
             <span class="follow-name">{{ user.nickname }}</span>
           </NuxtLink>
         </div>
@@ -64,6 +68,7 @@
 </template>
 
 <script setup lang="ts">
+import { Lock, Heart } from '@vicons/tabler'
 import type { FollowUser } from '~/types'
 
 definePageMeta({
@@ -129,8 +134,8 @@ const { articles, loadingMore, noMore, loadMore, initArticles } = useInfiniteScr
 const handleTabChange = (value: string) => {
   if (activeTab.value === value) return
   activeTab.value = value
-  // 强制重新加载数据
-  initArticles(true)
+  // 切换页签后 storeKey 变了：重新拉新页签的第 1 页
+  initArticles()
 }
 </script>
 

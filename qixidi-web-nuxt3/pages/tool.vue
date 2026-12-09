@@ -68,11 +68,11 @@ import { Tool, ExternalLink } from '@vicons/tabler'
 definePageMeta({ showTabBar: false })
 
 useHead({
-  title: '工具箱',
   bodyAttrs: {
     class: 'page-tool'
   }
 })
+useSeo({ title: '工具箱', description: '开发路上常用的工具与资源收藏。' })
 
 const toolApi = useToolApi()
 
@@ -138,7 +138,7 @@ onMounted(() => {
 })
 </script>
 
-<style>
+<style scoped>
 .tool-page {
   display: flex;
   flex-direction: column;
@@ -233,7 +233,7 @@ onMounted(() => {
   overflow: hidden;
 }
 
-.tool-card-icon img {
+.tool-card-icon :deep(img) {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -331,7 +331,11 @@ onMounted(() => {
     grid-template-columns: 1fr;
   }
 }
+</style>
 
+<!-- 非 scoped：给父布局打补丁的规则（body.page-xxx），必须保持全局 -->
+<style>
+/* 只在窄屏生效：桌面端给内容区加这段上内边距，会把导航栏整体往下顶 */
 @media (max-width: 768px) {
   body.page-tool .home-main {
     padding-top: 140px !important;

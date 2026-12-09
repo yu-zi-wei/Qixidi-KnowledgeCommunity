@@ -1,5 +1,6 @@
 <template>
   <div class="reading-essays-page">
+    <h1 class="sr-only">随笔</h1>
     <!-- 分类导航栏 - sticky + 滚动显示背景 -->
     <nav ref="navRef" class="category-nav" :class="{ 'is-sticky': isNavSticky }">
       <NuxtLink
@@ -32,7 +33,7 @@
     <!-- 瀑布流内容 -->
     <ReadingEssaysWaterfall
       :reading-essays="readingEssays"
-      :loading="loading"
+      :loading="isLoading"
       :has-more="hasMore"
       @collect="handleCollect"
       @show-detail="handleShowDetail"
@@ -77,6 +78,7 @@
 
 <script setup lang="ts">
 import { ExternalLink, Share, Edit } from '@vicons/tabler'
+import type { NuxtApp } from '#app'
 import type { ReadingEssaysInfo, ReadingEssaysLabel } from '~/types'
 
 definePageMeta({
@@ -86,11 +88,11 @@ definePageMeta({
 
 // 给 body 添加页面特定的 class，用于覆盖布局样式
 useHead({
-  title: '随笔',
   bodyAttrs: {
     class: 'page-reading-essays'
   }
 })
+useSeo({ title: '随笔', description: '阅读随笔：摘录打动自己的句子，写下当时的感受。' })
 
 const readingEssaysApi = useReadingEssaysApi()
 const authStore = useAuthStore()
@@ -105,9 +107,10 @@ const isNavSticky = ref(false)
 
 // 侧边栏数据（与 ReadingEssaysSidebar 共享）
 const sidebarData = useState('reading-essays-sidebar-data', () => ({
-  groups: [],
-  albums: [],
-  popularAuthors: [],
+  groups: [] as any[],
+  albums: [] as any[],
+  totalAlbums: 0,
+  popularAuthors: [] as any[],
   popularLabels: [] as ReadingEssaysLabel[],
   selectedAlbumId: null as number | null,
   selectedLabel: null as string | null,
@@ -148,55 +151,125 @@ const hasActiveFilter = computed(() => {
   return selectedGroupId.value || sidebarData.value.selectedAlbumId || sidebarData.value.selectedLabel || sidebarData.value.selectedAuthor
 })
 
-// 加载侧边栏数据
-const loadSidebarData = async () => {
-  try {
-    const [groupsData, albumsData, authorsData, labelsData] = await Promise.all([
-      readingEssaysApi.getReadingEssaysGroups({ pageNum: 1, pageSize: 100 }),
-      readingEssaysApi.getRecommendedAlbums({ pageNum: 1, pageSize: 5 }),
-      readingEssaysApi.getPopularAuthors(),
-      readingEssaysApi.getPopularLabels()
-    ])
-
-    sidebarData.value.groups = groupsData.rows || []
-    sidebarData.value.albums = albumsData.rows || []
-    sidebarData.value.totalAlbums = albumsData.total || 0
-    sidebarData.value.popularAuthors = authorsData || []
-    sidebarData.value.popularLabels = labelsData || []
-  } catch (error) {
-    console.error('加载筛选数据失败:', error)
+// 取侧边栏 / 分类导航数据（四份公共数据互不依赖，并行取）
+const fetchSidebarData = async () => {
+  const [groupsData, albumsData, authorsData, labelsData] = await Promise.all([
+    readingEssaysApi.getReadingEssaysGroups({ pageNum: 1, pageSize: 100 }),
+    readingEssaysApi.getRecommendedAlbums({ pageNum: 1, pageSize: 5 }),
+    readingEssaysApi.getPopularAuthors(),
+    readingEssaysApi.getPopularLabels()
+  ])
+  return {
+    groups: (groupsData.rows || []) as any[],
+    albums: (albumsData.rows || []) as any[],
+    totalAlbums: albumsData.total || 0,
+    popularAuthors: (authorsData || []) as any[],
+    popularLabels: (labelsData || []) as ReadingEssaysLabel[]
   }
 }
 
-// 加载随笔列表
+const applySidebarData = (data: Awaited<ReturnType<typeof fetchSidebarData>>) => {
+  sidebarData.value.groups = data.groups
+  sidebarData.value.albums = data.albums
+  sidebarData.value.totalAlbums = data.totalAlbums
+  sidebarData.value.popularAuthors = data.popularAuthors
+  sidebarData.value.popularLabels = data.popularLabels
+}
+
+// 取某一页随笔（筛选条件 = 地址栏里的分类 + 侧边栏里的专辑 / 标签 / 作者）
+const fetchEssayPage = (page: number) => readingEssaysApi.getReadingEssaysList({
+  pageNum: page,
+  pageSize,
+  groupId: selectedGroupId.value || undefined,
+  albumId: sidebarData.value.selectedAlbumId || undefined,
+  label: sidebarData.value.selectedLabel || undefined,
+  author: sidebarData.value.selectedAuthor || undefined
+})
+
+const applyFirstPage = (result: { rows?: ReadingEssaysInfo[]; total?: number } | null | undefined) => {
+  readingEssays.value = result?.rows || []
+  total.value = result?.total || 0
+  pageNum.value = 2
+}
+
+// 加载随笔列表（reset = 回到第 1 页，否则追加下一页）
 const loadReadingEssays = async (reset = false) => {
   if (loading.value) return
 
   loading.value = true
   try {
-    const currentPage = reset ? 1 : pageNum.value
-    const result = await readingEssaysApi.getReadingEssaysList({
-      pageNum: currentPage,
-      pageSize,
-      groupId: selectedGroupId.value || undefined,
-      albumId: sidebarData.value.selectedAlbumId || undefined,
-      label: sidebarData.value.selectedLabel || undefined,
-      author: sidebarData.value.selectedAuthor || undefined
-    })
-
     if (reset) {
-      readingEssays.value = result.rows || []
-      pageNum.value = 2
+      applyFirstPage(await fetchEssayPage(1))
     } else {
+      const result = await fetchEssayPage(pageNum.value)
       readingEssays.value = [...readingEssays.value, ...(result.rows || [])]
       pageNum.value++
+      total.value = result.total || 0
     }
-    total.value = result.total || 0
   } catch {
   } finally {
     loading.value = false
   }
 }
+
+// 地址栏带 albumId 时取专辑名（筛选状态条要显示）
+const loadAlbumName = async (albumId: number) => {
+  try {
+    const albumDetail = await readingEssaysApi.getAlbumDetail(albumId)
+    sidebarData.value.selectedAlbumName = albumDetail.name || ''
+  } catch (error) {
+    console.error('获取专辑详情失败:', error)
+    sidebarData.value.selectedAlbumName = ''
+  }
+}
+
+// ==================== 首屏（SSR 预取） ====================
+// 进入页面时先按地址栏还原筛选条件，再取「分类导航数据 + 第 1 页随笔」：正文直接进 HTML，搜索引擎可见。
+// 水合时沿用 payload（不重复请求）；客户端导航进本页时重新取。首屏之后的筛选切换仍走下面的 route.query 监听
+const entryAlbumId = route.query.albumId ? Number(route.query.albumId) : null
+sidebarData.value.selectedAlbumId = entryAlbumId
+sidebarData.value.selectedLabel = (route.query.label as string) || null
+sidebarData.value.selectedAuthor = (route.query.author as string) || null
+
+const { data: firstScreen, status: firstPageStatus } = useLazyAsyncData(
+  `reading-essays-first:${route.fullPath}`,
+  async () => {
+    try {
+      // 分类导航 / 专辑名属于辅助信息：拿不到不影响列表（首屏照常直出），只有列表本身失败才返回 null 让浏览器重取
+      const [sidebar, page, albumName] = await Promise.all([
+        fetchSidebarData().catch((error) => {
+          console.error('加载随笔分类导航失败:', error)
+          return null
+        }),
+        fetchEssayPage(1),
+        entryAlbumId
+          ? readingEssaysApi.getAlbumDetail(entryAlbumId).then(album => album.name || '').catch(() => '')
+          : Promise.resolve('')
+      ])
+      return { sidebar, page, albumName }
+    } catch (error) {
+      console.error('加载随笔首屏失败:', error)
+      return null
+    }
+  },
+  {
+    // 水合：用 payload 里的结果；客户端导航进本页：不读旧缓存，拿最新数据
+    getCachedData: (key: string, nuxtApp: NuxtApp) =>
+      nuxtApp.isHydrating ? nuxtApp.payload.data[key] : undefined
+  }
+)
+
+watch(firstScreen, (screen) => {
+  if (!screen) return
+  if (screen.sidebar) applySidebarData(screen.sidebar)
+  applyFirstPage(screen.page)
+  sidebarData.value.selectedAlbumName = screen.albumName
+  // 同步触发：SSR 时服务端预取的结果一到位就写进状态，赶在渲染之前
+}, { immediate: true, flush: 'sync' })
+
+// 首屏还在路上时也算加载中（空态不闪、触底加载不抢跑）
+const firstPagePending = computed(() => firstPageStatus.value === 'pending')
+const isLoading = computed(() => loading.value || firstPagePending.value)
 
 // 清除筛选
 const clearFilters = () => {
@@ -267,25 +340,6 @@ const handleCommentAdded = () => {
   }
 }
 
-// 监听导航栏吸顶状态
-onMounted(() => {
-  isMobile.value = window.innerWidth < 768
-  window.addEventListener('resize', () => { isMobile.value = window.innerWidth < 768 })
-
-  const checkSticky = () => {
-    if (!navRef.value) return
-    const rect = navRef.value.getBoundingClientRect()
-    isNavSticky.value = rect.top <= 66
-  }
-
-  checkSticky()
-  window.addEventListener('scroll', checkSticky, { passive: true })
-
-  onUnmounted(() => {
-    window.removeEventListener('scroll', checkSticky)
-  })
-})
-
 // 监听 query 参数变化
 watch(() => route.query, async (newQuery) => {
   const newAlbumId = newQuery.albumId ? Number(newQuery.albumId) : null
@@ -295,13 +349,7 @@ watch(() => route.query, async (newQuery) => {
   sidebarData.value.selectedAuthor = (newQuery.author as string) || null
 
   if (newAlbumId) {
-    try {
-      const albumDetail = await readingEssaysApi.getAlbumDetail(newAlbumId)
-      sidebarData.value.selectedAlbumName = albumDetail.name || ''
-    } catch (error) {
-      console.error('获取专辑详情失败:', error)
-      sidebarData.value.selectedAlbumName = ''
-    }
+    await loadAlbumName(newAlbumId)
   } else {
     sidebarData.value.selectedAlbumName = ''
   }
@@ -309,43 +357,35 @@ watch(() => route.query, async (newQuery) => {
   loadReadingEssays(true)
 }, { deep: true })
 
-// 初始化
-onMounted(async () => {
-  const queryAlbumId = route.query.albumId ? Number(route.query.albumId) : null
-  const queryLabel = route.query.label as string || null
-  const queryAuthor = route.query.author as string || null
+// 首屏数据（分类导航 + 第 1 页）已在 setup 里通过 useAsyncData 取（SSR 直出 / 客户端导航时现取），这里只挂交互监听
+// （滚动 / 尺寸回调都合并到下一帧执行，并用具名函数，卸载时能解绑）
+const checkSticky = rafThrottle(() => {
+  if (!navRef.value) return
+  isNavSticky.value = navRef.value.getBoundingClientRect().top <= 66
+})
 
-  if (queryAlbumId) sidebarData.value.selectedAlbumId = queryAlbumId
-  if (queryLabel) sidebarData.value.selectedLabel = queryLabel
-  if (queryAuthor) sidebarData.value.selectedAuthor = queryAuthor
+const checkMobile = () => {
+  isMobile.value = window.innerWidth < 768
+}
 
-  if (queryAlbumId) {
-    try {
-      const albumDetail = await readingEssaysApi.getAlbumDetail(queryAlbumId)
-      sidebarData.value.selectedAlbumName = albumDetail.name || ''
-    } catch (error) {
-      console.error('获取专辑详情失败:', error)
-      sidebarData.value.selectedAlbumName = ''
-    }
+// 触底加载
+const handleScroll = rafThrottle(() => {
+  const { scrollY, innerHeight } = window
+  if (scrollY + innerHeight >= document.documentElement.scrollHeight - 200 && !isLoading.value && hasMore.value) {
+    loadReadingEssays(false)
   }
+})
 
-  loadSidebarData()
-  loadReadingEssays(true)
-
-  // 无限滚动
-  const handleScroll = () => {
-    const scrollTop = window.scrollY
-    const windowHeight = window.innerHeight
-    const documentHeight = document.documentElement.scrollHeight
-
-    if (scrollTop + windowHeight >= documentHeight - 200 && !loading.value && hasMore.value) {
-      loadReadingEssays(false)
-    }
-  }
-
-  window.addEventListener('scroll', handleScroll)
+onMounted(() => {
+  checkMobile()
+  checkSticky()
+  window.addEventListener('resize', checkMobile, { passive: true })
+  window.addEventListener('scroll', checkSticky, { passive: true })
+  window.addEventListener('scroll', handleScroll, { passive: true })
 
   onUnmounted(() => {
+    window.removeEventListener('resize', checkMobile)
+    window.removeEventListener('scroll', checkSticky)
     window.removeEventListener('scroll', handleScroll)
   })
 })
@@ -598,15 +638,9 @@ onMounted(async () => {
 </style>
 
 <!-- 非 scoped 样式：用于覆盖 Naive UI 组件样式 -->
-<style>
-@media (max-width: 768px) {
-  body.page-reading-essays .home-main {
-    padding-top: 170px !important;
-  }
-}
-
+<style scoped>
 /* 抽屉所有按钮 focus 状态修复 - 移除默认 focus 背景色 */
-.drawer-actions .n-button:not(:hover):not(:active):not(:focus-visible) {
+.drawer-actions :deep(.n-button:not(:hover):not(:active):not(:focus-visible)) {
   background-color: transparent !important;
 }
 
@@ -617,5 +651,15 @@ onMounted(async () => {
 
 .drawer-actions .btn-secondary:hover {
   color: var(--color-ink) !important;
+}
+</style>
+
+<!-- 非 scoped：给父布局打补丁的规则（body.page-xxx），必须保持全局 -->
+<style>
+/* 只在窄屏生效：桌面端给内容区加这段上内边距，会把导航栏整体往下顶 */
+@media (max-width: 768px) {
+  body.page-reading-essays .home-main {
+    padding-top: 170px !important;
+  }
 }
 </style>

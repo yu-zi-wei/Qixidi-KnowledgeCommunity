@@ -1,5 +1,6 @@
 <template>
   <div class="users-page">
+    <h1 class="sr-only">用户</h1>
     <!-- 页头：总用户数 + 排序一行（一张纸排版，无卡片底） -->
     <header class="users-header">
       <nav class="users-sort-bar">
@@ -101,11 +102,11 @@
 import { Link, Calendar, Building, World } from '@vicons/tabler'
 
 useHead({
-  title: '用户',
   bodyAttrs: {
     class: 'page-users'
   }
 })
+useSeo({ title: '用户', description: '栖息地的用户与创作者。' })
 
 const siteApi = useSiteApi()
 
@@ -181,7 +182,7 @@ const openExternal = (url: string) => {
 }
 </script>
 
-<style>
+<style scoped>
 .users-page {
   display: flex;
   flex-direction: column;
@@ -418,9 +419,6 @@ const openExternal = (url: string) => {
 }
 
 @media (max-width: 768px) {
-  body.page-users .home-main {
-    padding-top: 70px !important;
-  }
 
   .users-row {
     flex-wrap: wrap;
@@ -450,6 +448,16 @@ const openExternal = (url: string) => {
     padding: 0;
     min-width: 0;
     flex: 1;
+  }
+}
+</style>
+
+<!-- 非 scoped：给父布局打补丁的规则（body.page-xxx），必须保持全局 -->
+<style>
+/* 只在窄屏生效：桌面端给内容区加这段上内边距，会把导航栏整体往下顶 */
+@media (max-width: 768px) {
+  body.page-users .home-main {
+    padding-top: 70px !important;
   }
 }
 </style>

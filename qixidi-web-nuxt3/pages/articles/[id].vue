@@ -71,6 +71,12 @@ const { data: article, pending, error, refresh } = await useAsyncData(
   () => articleApi.getArticleDetail(articleId.value)
 )
 
+// 详情不存在：服务端渲染时直接回真实的 404（后端连不上回 503），搜索引擎不会把「加载失败」页当成有效页面收录。
+// 浏览器里站内跳转进来时仍走页面内的错误态
+if (import.meta.server && !article.value) {
+  throw createError({ statusCode: resolveDetailStatus(error.value), statusMessage: '文章不存在' })
+}
+
 // 登录后刷新文章详情（isFollow/isCollection/isFabulous 等字段依赖登录态）
 watch(() => authStore.isLoggedIn, (val) => {
   if (val) refresh()
@@ -203,17 +209,56 @@ const handleEdit = () => {
   navigateTo(`/write/article/${article.value.id}`)
 }
 
-// SEO 设置
-useHead({
-  title: () => article.value?.articleTitle || '文章详情',
-  meta: [
-    {
-      name: 'description',
-      content: () => article.value?.articleAbstract || ''
+// SEO：标题 / 描述 / 分享卡片（封面做分享图）/ 文章元信息 / BlogPosting 结构化数据。
+// 详情接口返回的是 any，这里把用得到的字段收成一个有类型的视图
+const seoArticle = computed(() => article.value as {
+  id?: number | string
+  userId?: string
+  nickname?: string
+  articleTitle?: string
+  articleAbstract?: string
+  articleCover?: string
+  createTime?: string
+  updateTime?: string
+  auditState?: number
+  labelNameList?: string[]
+} | null)
+
+useHead({ bodyAttrs: { class: 'page-article-detail' } })
+const { siteUrl, canonical } = useSeo({
+  title: () => seoArticle.value?.articleTitle || '文章详情',
+  description: () => seoArticle.value?.articleAbstract || undefined,
+  path: () => `/articles/${articleId.value}`,
+  type: 'article',
+  image: () => seoArticle.value?.articleCover || undefined,
+  // 未发布的文章（草稿 / 审核中 / 驳回）不给搜索引擎看
+  noindex: () => !!seoArticle.value && seoArticle.value.auditState !== ArticleAuditState.PUBLISHED,
+  article: () => {
+    const a = seoArticle.value
+    return a
+      ? {
+          publishedTime: a.createTime,
+          modifiedTime: a.updateTime || a.createTime,
+          author: a.nickname,
+          tags: a.labelNameList
+        }
+      : undefined
+  },
+  jsonLd: () => {
+    const a = seoArticle.value
+    if (!a) return null
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: a.articleTitle,
+      description: a.articleAbstract,
+      image: a.articleCover ? [a.articleCover] : undefined,
+      datePublished: a.createTime,
+      dateModified: a.updateTime || a.createTime,
+      keywords: a.labelNameList?.join(','),
+      author: { '@type': 'Person', name: a.nickname, url: a.userId ? `${siteUrl}/user-home/article/${a.userId}` : undefined },
+      mainEntityOfPage: canonical.value
     }
-  ],
-  bodyAttrs: {
-    class: 'page-article-detail'
   }
 })
 

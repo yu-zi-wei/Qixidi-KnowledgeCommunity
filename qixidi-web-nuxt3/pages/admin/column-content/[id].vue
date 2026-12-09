@@ -74,8 +74,6 @@ const loadData = async () => {
       specialContentApi.getSpecialArticleIds(specialId.value, authStore.user.uuid)
     ])
 
-    console.log('API返回数据:', { userArticlesRes, specialArticleIds })
-
     // 转换为穿梭框选项
     options.value = (userArticlesRes.rows || []).map(article => ({
       label: article.articleTitle,
@@ -86,8 +84,6 @@ const loadData = async () => {
     selectedIds.value = (specialArticleIds || []).map((article: any) => article.id)
     // 保存原始值用于比较
     originalSelectedIds.value = [...selectedIds.value]
-
-    console.log('转换后options:', options.value.length, '条, selectedIds:', selectedIds.value.length, '条')
   } catch (e) {
     console.error('加载数据失败:', e)
   } finally {

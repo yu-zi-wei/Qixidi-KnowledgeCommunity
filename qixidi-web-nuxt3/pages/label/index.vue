@@ -20,11 +20,11 @@
 definePageMeta({ showTabBar: false })
 
 useHead({
-  title: '标签',
   bodyAttrs: {
     class: 'page-label'
   }
 })
+useSeo({ title: '标签', description: '栖息地的标签与分类，按主题浏览文章。' })
 
 const labelApi = useLabelApi()
 const authStore = useAuthStore()
@@ -70,7 +70,7 @@ watch(() => authStore.isLoggedIn, syncListWithLogin)
 onNuxtReady(syncListWithLogin)
 </script>
 
-<style>
+<style scoped>
 .label-page {
   display: flex;
   flex-direction: column;
@@ -85,7 +85,11 @@ onNuxtReady(syncListWithLogin)
   justify-content: center;
   padding: 80px 0;
 }
+</style>
 
+<!-- 非 scoped：给父布局打补丁的规则（body.page-xxx），必须保持全局 -->
+<style>
+/* 只在窄屏生效：桌面端给内容区加这段上内边距，会把导航栏整体往下顶 */
 @media (max-width: 768px) {
   body.page-label .home-main {
     padding-top: 70px !important;

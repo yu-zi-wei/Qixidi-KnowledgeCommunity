@@ -20,7 +20,7 @@
         class="special-card"
       >
         <div class="special-card-cover" v-if="item.cover">
-          <img :src="item.cover" :alt="item.specialName" />
+          <img :src="item.cover" :alt="item.specialName" loading="lazy" decoding="async" />
         </div>
         <div class="special-card-cover special-card-placeholder" v-else>
           <CommonGroupCoverIcon />
@@ -63,7 +63,7 @@ const { data: specialList, pending } = useAsyncData(
 )
 </script>
 
-<style>
+<style scoped>
 .special-page {
   display: flex;
   flex-direction: column;
@@ -130,7 +130,7 @@ const { data: specialList, pending } = useAsyncData(
   flex-shrink: 0;
 }
 
-.special-card-cover img {
+.special-card-cover :deep(img) {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -187,7 +187,7 @@ const { data: specialList, pending } = useAsyncData(
   gap: 3px;
 }
 
-.special-card-meta span {
+.special-card-meta :deep(span) {
   display: flex;
   align-items: center;
   gap: 3px;

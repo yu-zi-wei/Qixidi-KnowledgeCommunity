@@ -1,5 +1,6 @@
 <template>
   <div class="home-page">
+    <h1 class="sr-only">栖息地 — 记录想法、分享灵感、沉淀时光的个人博客</h1>
     <div v-if="articles.length === 0 && !loadingMore" class="empty-state">
       <p>暂无文章</p>
     </div>
@@ -24,11 +25,13 @@ const route = useRoute()
 const articleApi = useArticleApi()
 
 useHead({
-  title: '首页',
+  // 首页标题不带「 - 栖息地」后缀：站名 + 一句话定位
+  titleTemplate: '栖息地 · 记录想法、分享灵感、沉淀时光',
   bodyAttrs: {
     class: 'page-home'
   }
 })
+useSeo({ title: '栖息地 · 记录想法、分享灵感、沉淀时光', path: '/' })
 
 // 使用无限滚动 Hook
 const { articles, loadingMore, noMore, loadMore } = useInfiniteScroll({

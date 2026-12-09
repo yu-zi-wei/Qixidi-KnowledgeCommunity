@@ -1,5 +1,6 @@
 <template>
   <div class="category-page">
+    <h1 class="sr-only">分类文章</h1>
     <!-- 推荐 / 最新 切换标签 -->
     <div class="custom-tabs">
       <button
@@ -13,21 +14,19 @@
       </button>
     </div>
 
-    <!-- 使用 ClientOnly 避免滚动条闪烁 -->
-    <ClientOnly>
-      <!-- 加载状态 -->
-      <div v-if="articles.length === 0 && !loadingMore" class="empty-state">
-        <p>暂无文章</p>
-      </div>
+    <!-- 列表首屏由 SSR 直出（正文进 HTML 供搜索引擎抓取）；
+         加载状态 -->
+    <div v-if="articles.length === 0 && !loadingMore" class="empty-state">
+      <p>暂无文章</p>
+    </div>
 
-      <ArticleList
-        v-show="articles.length > 0"
-        :articles="articles"
-        :loading="loadingMore"
-        :no-more="noMore"
-        @load-more="loadMore"
-      />
-    </ClientOnly>
+    <ArticleList
+      v-show="articles.length > 0"
+      :articles="articles"
+      :loading="loadingMore"
+      :no-more="noMore"
+      @load-more="loadMore"
+    />
   </div>
 </template>
 
@@ -37,7 +36,8 @@ definePageMeta({
   sidebar: 'home'
 })
 
-useHead({ title: '分类', bodyAttrs: { class: 'page-home' } })
+useHead({ bodyAttrs: { class: 'page-home' } })
+useSeo({ title: '分类', description: '按分类浏览栖息地的文章。' })
 
 const route = useRoute()
 const articleApi = useArticleApi()
@@ -78,8 +78,8 @@ const { articles, loadingMore, noMore, loadMore, initArticles } = useInfiniteScr
 const handleTabChange = (value: string) => {
   if (activeTab.value === value) return
   activeTab.value = value
-  // 强制重新加载数据
-  initArticles(true)
+  // 切换页签后 storeKey 变了：重新拉新页签的第 1 页
+  initArticles()
 }
 </script>
 

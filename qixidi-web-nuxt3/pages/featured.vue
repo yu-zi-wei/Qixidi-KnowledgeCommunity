@@ -1,5 +1,6 @@
 <template>
   <div>
+    <h1 class="sr-only">精选文章</h1>
     <div v-if="articles.length === 0 && !loadingMore" class="empty-state">
       <p>暂无文章</p>
     </div>
@@ -20,7 +21,8 @@ definePageMeta({
   sidebar: 'home'
 })
 
-useHead({ title: '精选', bodyAttrs: { class: 'page-home' } })
+useHead({ bodyAttrs: { class: 'page-home' } })
+useSeo({ title: '精选', description: '栖息地的精选文章。' })
 
 const route = useRoute()
 const articleApi = useArticleApi()

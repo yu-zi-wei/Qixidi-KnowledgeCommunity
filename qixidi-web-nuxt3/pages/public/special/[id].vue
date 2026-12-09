@@ -49,11 +49,17 @@ const articleListRef = ref<InstanceType<typeof CommonArticleList> | null>(null)
 const pageSize = 20
 
 // --- 专栏详情 ---
-const { data: specialData } = await useAsyncData(
+const { data: specialData, error: specialError } = await useAsyncData(
   `special-detail-${specialId.value}`,
   () => specialDetailApi.getSpecialDetail(specialId.value),
   { server: true }
 )
+
+// 详情不存在：服务端渲染时直接回真实的 404（后端连不上回 503），搜索引擎不会把「加载失败」页当成有效页面收录。
+// 浏览器里站内跳转进来时仍走页面内的错误态
+if (import.meta.server && !specialData.value) {
+  throw createError({ statusCode: resolveDetailStatus(specialError.value), statusMessage: '专栏不存在' })
+}
 
 // 是否是专栏拥有者
 const isOwner = computed(() => authStore.user?.uuid && authStore.user.uuid === specialData.value?.uid)
@@ -163,10 +169,9 @@ onMounted(() => {
 })
 
 // SEO
-useHead(() => ({
-  title: specialData.value?.specialName ? `专栏详情-${specialData.value.specialName}` : '专栏',
-  meta: [
-    { name: 'description', content: specialData.value?.specialIntroduce || specialData.value?.specialName || '' }
-  ]
-}))
+useSeo({
+  title: () => (specialData.value?.specialName ? `专栏详情-${specialData.value.specialName}` : '专栏'),
+  description: () => specialData.value?.specialIntroduce || specialData.value?.specialName || undefined,
+  noindex: () => !specialData.value
+})
 </script>

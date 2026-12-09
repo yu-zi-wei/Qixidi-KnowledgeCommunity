@@ -1,5 +1,6 @@
 <template>
   <div class="archive-page">
+    <h1 class="sr-only">归档</h1>
     <!-- 顶部 Tab 切换（书签语言） -->
     <div class="archive-tab-bar">
       <button
@@ -240,7 +241,9 @@ onMounted(() => {
     }
   }
 
-  window.addEventListener('scroll', handleScroll, { passive: true })
+  // 滚动回调合并到下一帧执行（每次都要遍历年份节点读布局）
+  const onScroll = rafThrottle(handleScroll)
+  window.addEventListener('scroll', onScroll, { passive: true })
   if (yearList.value.length > 0) {
     activeYear.value = yearList.value[0]
   }
@@ -251,7 +254,7 @@ onMounted(() => {
   }
 
   onUnmounted(() => {
-    window.removeEventListener('scroll', handleScroll)
+    window.removeEventListener('scroll', onScroll)
   })
 })
 
@@ -293,14 +296,14 @@ const formatDate = (dateStr: string) => {
 }
 
 useHead({
-  title: '归档',
   bodyAttrs: {
     class: 'page-archive'
   }
 })
+useSeo({ title: '归档', description: '栖息地的文章与时光小记归档，按年月浏览。' })
 </script>
 
-<style>
+<style scoped>
 .archive-page {
   display: flex;
   flex-wrap: wrap;
@@ -529,6 +532,11 @@ useHead({
 }
 
 /* 覆盖布局移动端 padding-top */
+</style>
+
+<!-- 非 scoped：给父布局打补丁的规则（body.page-xxx），必须保持全局 -->
+<style>
+/* 只在窄屏生效：桌面端给内容区加这段上内边距，会把导航栏整体往下顶 */
 @media (max-width: 768px) {
   body.page-archive .home-main {
     padding-top: 80px !important;

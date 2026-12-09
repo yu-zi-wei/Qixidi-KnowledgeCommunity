@@ -1,5 +1,6 @@
 <template>
   <div class="album-page">
+    <h1 class="sr-only">相册</h1>
     <!-- 左侧年份目录（时间线，独立滚动） -->
     <aside class="album-sidebar">
       <div v-if="monthsLoading" class="album-loading">
@@ -27,7 +28,7 @@
 
     <!-- 中间瀑布流内容（连续流，无月份分割） -->
     <div class="album-main">
-      <div v-if="listLoading && !albumList.length" class="album-loading">
+      <div v-if="(listLoading || firstPagePending) && !albumList.length" class="album-loading">
         <n-spin size="large" />
       </div>
       <CommonEmptyState v-else-if="!albumList.length" description="暂无图片" />
@@ -45,8 +46,9 @@
               <img
                 :src="item.url"
                 loading="lazy"
+                decoding="async"
                 :style="{ aspectRatio: 'auto 1' }"
-                alt="相册图片"
+                :alt="`${item.sourceTime} 的照片`"
                 @load="onImgLoad(item, $event)"
                 @click="openPreview(item)"
               >
@@ -129,6 +131,7 @@
 </template>
 
 <script setup lang="ts">
+import type { NuxtApp } from '#app'
 import type { TimeNotesInfo } from '~/types'
 import type { AlbumItem, AlbumMonthStat } from '~/composables/useAlbumApi'
 
@@ -137,10 +140,8 @@ definePageMeta({
   showTabBar: false
 })
 
-useHead({
-  title: '相册',
-  bodyAttrs: { class: 'page-album' }
-})
+useHead({ bodyAttrs: { class: 'page-album' } })
+useSeo({ title: '相册', description: '栖息地的相册：时光小记与文章里的照片，按时间排列。' })
 
 const albumApi = useAlbumApi()
 const timeNotesApi = useTimeNotesApi()
@@ -225,22 +226,25 @@ const loadAlbum = async (reset = false) => {
   listLoading.value = true
   if (reset) assignedColMap.clear() // 重置场景清空分配锁，新数据全量重排
   try {
-    const current = reset ? 1 : pageNum.value
     const result = await albumApi.getAlbumList({
-      pageNum: current,
+      pageNum: reset ? 1 : pageNum.value,
       pageSize: PAGE_SIZE,
       month: filterValue.value || undefined
     })
-    const rows = result.rows || []
-    albumList.value = reset ? rows : [...albumList.value, ...rows]
-    total.value = result.total || 0
-    pageNum.value = current + 1
+    applyAlbumPage(result, reset)
     return true
   } catch {
     return false
   } finally {
     listLoading.value = false
   }
+}
+
+// 把一页结果写进状态（reset = 替换成第 1 页，否则追加）
+const applyAlbumPage = (result: { rows?: AlbumItem[]; total?: number }, reset: boolean) => {
+  albumList.value = reset ? (result.rows || []) : [...albumList.value, ...(result.rows || [])]
+  total.value = result.total || 0
+  pageNum.value = reset ? 2 : pageNum.value + 1
 }
 
 // ==================== 组内瀑布流分列（贪心放最矮列） ====================
@@ -319,7 +323,8 @@ const monthOf = (item: AlbumItem) => item.sourceTime?.substring(0, 7) || ''
 
 // ==================== 月份目录（统计接口独立加载，不依赖图片分页） ====================
 const monthStats = ref<AlbumMonthStat[]>([])
-const monthsLoading = ref(true)
+// 目录统计随首屏一起在 SSR 阶段取（见下方 useAsyncData），只在首屏还在路上时显示加载圈
+const monthsLoading = computed(() => firstPageStatus.value === 'pending')
 
 // 按年聚合（年份/月份均倒序，张数来自统计）
 const yearGroups = computed<AlbumYearGroup[]>(() => {
@@ -395,24 +400,44 @@ const handleScroll = () => {
   }
 }
 
+// 滚动回调合并到下一帧执行（滚动事件一帧能触发多次，回调里要读布局）
+const onScroll = rafThrottle(() => handleScroll())
+
 onMounted(() => {
-  window.addEventListener('scroll', handleScroll, { passive: true })
-  onUnmounted(() => window.removeEventListener('scroll', handleScroll))
+  window.addEventListener('scroll', onScroll, { passive: true })
+  onUnmounted(() => window.removeEventListener('scroll', onScroll))
 })
 
-// 首屏：目录统计与图片第一页并行加载；筛选状态从 URL 恢复
-onMounted(async () => {
-  filterValue.value = typeof route.query.month === 'string' ? route.query.month : null
-  loadAlbum(true).then(() => handleScroll())  // 首页不满一屏时兜底触发加载
-  try {
-    monthStats.value = (await albumApi.getAlbumMonths()) || []
-    if (monthStats.value[0]) setActiveMonth(monthStats.value[0].month)
-  } catch {
-    // useApi 统一处理错误
-  } finally {
-    monthsLoading.value = false
+// ==================== 首屏（SSR 预取） ====================
+// 筛选状态从 URL 恢复；月份目录统计与图片第一页都在 SSR 阶段取，首屏照片直接进 HTML（搜索引擎也能抓到图片）。
+// 水合时沿用 payload（不重复请求）；客户端导航进本页时重新取。之后的月份筛选仍走 filterTo()
+filterValue.value = typeof route.query.month === 'string' ? route.query.month : null
+
+const { data: firstScreen, status: firstPageStatus } = useLazyAsyncData(
+  `album-first:${route.fullPath}`,
+  // 月份目录统计失败不影响照片列表（目录只是辅助信息，拿不到时右侧目录为空）
+  () => Promise.all([
+    albumApi.getAlbumMonths().catch(() => null),
+    albumApi.getAlbumList({ pageNum: 1, pageSize: PAGE_SIZE, month: filterValue.value || undefined })
+  ]).then(([months, page]) => ({ months, page })),
+  {
+    // 水合：用 payload 里的结果；客户端导航进本页：不读旧缓存，拿最新数据
+    getCachedData: (key: string, nuxtApp: NuxtApp) =>
+      nuxtApp.isHydrating ? nuxtApp.payload.data[key] : undefined
   }
-})
+)
+
+const firstPagePending = computed(() => firstPageStatus.value === 'pending')
+
+watch(firstScreen, (screen) => {
+  if (!screen) return
+  monthStats.value = screen.months || []
+  if (monthStats.value[0]) setActiveMonth(monthStats.value[0].month)
+  applyAlbumPage(screen.page, true)
+  // 第 1 页不满一屏时兜底触发加载下一页
+  if (import.meta.client) nextTick(() => handleScroll())
+  // 同步触发：SSR 时服务端预取的结果一到位就写进状态，赶在渲染之前
+}, { immediate: true, flush: 'sync' })
 
 // 月份标签（右栏目录只出 "10月"，年份由年份目录/右栏年份标识展示）
 const formatMonthTitle = (month: string) => {

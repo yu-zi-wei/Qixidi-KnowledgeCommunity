@@ -131,7 +131,7 @@ onMounted(() => {
 })
 </script>
 
-<style>
+<style scoped>
 .time-notes-page {
   display: flex;
   flex-direction: column;

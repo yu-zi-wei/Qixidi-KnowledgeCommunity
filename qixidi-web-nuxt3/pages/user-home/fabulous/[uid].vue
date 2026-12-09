@@ -160,7 +160,7 @@ onMounted(() => {
 })
 </script>
 
-<style>
+<style scoped>
 .fabulous-page {
   display: flex;
   flex: 1;

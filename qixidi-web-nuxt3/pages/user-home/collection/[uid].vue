@@ -60,7 +60,7 @@ const { data: collectionList, pending } = useAsyncData(
 )
 </script>
 
-<style>
+<style scoped>
 .collection-page {
   display: flex;
   flex-direction: column;
@@ -174,7 +174,7 @@ const { data: collectionList, pending } = useAsyncData(
   gap: 3px;
 }
 
-.collection-card-meta span {
+.collection-card-meta :deep(span) {
   display: flex;
   align-items: center;
   gap: 3px;

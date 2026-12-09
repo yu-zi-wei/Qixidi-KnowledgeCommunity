@@ -9,7 +9,7 @@
     <div v-else class="user-results">
       <div v-for="user in userList" :key="user.uuid" class="user-result-card">
         <NuxtLink :to="`/user-home/article/${user.uuid}`" target="_blank" class="user-result-avatar">
-          <img v-if="user.avatar" :src="user.avatar" :alt="user.nickname" />
+          <img v-if="user.avatar" :src="user.avatar" :alt="user.nickname" loading="lazy" decoding="async" />
           <div v-else class="user-result-avatar-placeholder">
             <n-icon size="20"><User /></n-icon>
           </div>
@@ -104,7 +104,7 @@ watch(keyword, () => searchUsers())
 onMounted(() => searchUsers())
 </script>
 
-<style>
+<style scoped>
 .user-results {
   display: flex;
   flex-direction: column;
@@ -133,7 +133,7 @@ onMounted(() => searchUsers())
   flex-shrink: 0;
 }
 
-.user-result-avatar img {
+.user-result-avatar :deep(img) {
   width: 100%;
   height: 100%;
   object-fit: cover;

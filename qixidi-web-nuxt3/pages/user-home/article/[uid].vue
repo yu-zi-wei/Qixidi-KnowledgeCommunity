@@ -117,7 +117,7 @@ onMounted(() => {
 })
 </script>
 
-<style>
+<style scoped>
 /* 非 scoped，确保 SSR 可用 */
 .article-page {
   display: flex;
