@@ -72,6 +72,16 @@ const list = computed(() => data.value || [])  // 消费端兜底
 | `<a>`/NuxtLink | `<a>`、`<button>` | 内层用 `<span @click.stop>` |
 | `<button>` | `<a>`、`<button>` | 外层改 `<div>`，或拆并列 |
 
+### SSR 首屏与缓存（2026-12-09 定版）
+
+- **列表页首屏必须在 SSR 阶段取**：用 `useLazyAsyncData`（不阻塞客户端导航）；`getCachedData` 只在水合时回 payload、客户端导航时回 `undefined`（进页面拿最新数据）。数据落到组件本地状态 / store 的 `watch` 必须 `flush: 'sync'`，否则服务端渲染发生在回调之前，HTML 里是空列表
+- **Markdown 渲染只在服务端**：一律 `useMarkdown().renderMarkdown()`（SSR 直接渲染，客户端请求 `/render/markdown`，接口不可用回退本地）。禁止在客户端代码里静态 import `utils/markdown.ts`——会把约 540KB 的渲染链打进浏览器包
+- **API 封装禁止 `$fetch` + `public.apiBase`**：那是浏览器侧的 `/api` 相对地址，SSR 时打不到后端（页面静默取不到数据）；统一走 `useApi()`（内部按 SSR / 浏览器区分地址）
+- **公共参考数据走 Nitro `/data/*`**（导航、标签分组、站点信息、热门榜；生产环境 swr 缓存 5 分钟）：用 `useRequestFetch()('/data/xxx')` 取，不要直接打后端
+- **匿名访客的公共页面有 SSR 页面缓存**（`server/utils/page-cache.ts`，仅生产环境，登录请求不读不写）：新增要缓存的页面在其 `RULES` 登记；缓存键只认白名单里的地址栏参数；排查看响应头 `x-page-cache`（`fresh` 新鲜缓存 / `stale` 过期先回旧页并后台刷新），线上应急关闭用 `NUXT_SSR_PAGE_CACHE=false`。开关走 `runtimeConfig.ssrPageCache`，**禁止用 `import.meta.prod` 判断生产环境**（Nitro 运行时里它是 undefined）。服务端要拿最终响应体用 Nitro 钩子 `beforeResponse`（`{ body }`）：**`render:response` 在本项目不触发**（Nuxt 3.21 的渲染器在 `@nuxt/nitro-server`，只触发 `render:html`）
+- **Nitro 路由引用项目文件一律相对路径**：`server/routes/x.ts` 到 `server/utils`、项目根分别差 1 层、2 层。层级写错 Nitro 构建失败，dev 表现为一直停在「Restarting Nuxt...」
+- **页面 SEO 一律 `useSeo()`**（`composables/useSeo.ts`：规范链接 / 描述 / 分享卡片 / robots / JSON-LD，app.vue 已全局兜底）；禁止 `useSeoMeta()`——本版本 unhead 的入参只能是普通对象，传函数 / computed 时一条标签都不渲染且无报错。详情页内容不存在时服务端抛真实状态码：`throw createError({ statusCode: resolveDetailStatus(error) })`
+
 ---
 
 ## 组件规范
@@ -132,6 +142,8 @@ Nuxt SSR 下 scoped CSS 注入顺序不稳定，**不同组件共用同一类名
 - 所有新增样式支持浅色/深色双主题：颜色一律 CSS 变量（`--color-ink` 等），禁止硬编码色值；Tailwind 用 `dark:` variant
 - 设计 token（字体/间距/圆角/阴影/动画）见 [design-system.md](design-system.md)，禁止硬编码字号间距
 - 优先复用 `main.css` 全局样式（`.article-card`、`.tab-bar` 等），组件内只写特殊样式
+- **scoped 样式里禁止 `:global(...)` 后面再跟选择器**：Vue 把它当成整个选择器，后半段被丢弃，声明落到 `<html>` 上全页生效（`:root.dark .x { filter }` 会变成整页被压暗）。主题根（`:root.dark` / `.dark`）作为祖先原样写即可，Vue 只给最后一段加 `data-v`
+- **非 scoped 的 `<style>` 块全站只允许两类**：`body.page-xxx .home-main` 的移动端间距补丁（必须在 `@media` 内）、第三方组件皮肤；其余一律 scoped。把全局样式收成 scoped 时只做 `:deep()` 包裹，不摘出、不重排规则——规则必须连同所在的 `@media` 一起保留，丢了 `@media` 窄屏样式会在桌面端生效
 - 外链 webfont 的 `display` 一律 `swap`、禁 `optional`：optional 首屏窗口内未加载完会永久回退系统字体且会话内不切换，dev 频繁刷新/生产首访会出现「本地粗、生产细」的字体不一致假象
 
 ---
@@ -164,6 +176,8 @@ Nuxt SSR 下 scoped CSS 注入顺序不稳定，**不同组件共用同一类名
 同族坑：**先引用、后建组件文件** → Vite transform 缓存陈旧，组件静默渲染失败（点击无反应，仅控制台 resolve component 警告）。修复：`touch` 引用方强制重新 transform。预防：**先 Write 新组件文件，再 Edit 引用方**。
 
 验证代码的正确姿势：开发期用 dev + 浏览器；需要 build 验证编译时**先停 dev** 再 build。
+
+dev 不能停、又要验证生产构建时：把源码（不含 `node_modules` / `.nuxt` / `.output`）复制到临时目录，用目录联接（`mklink /J`）把副本的 `node_modules` 指向原目录，在副本里 `nuxt build`。清理时必须先 `rmdir` 联接本身，**禁止对含联接的目录 `rm -rf`**（会顺着联接删掉真正的 node_modules）。
 
 ---
 
