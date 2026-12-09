@@ -48,8 +48,12 @@ const PLATFORM_MAP: Record<string, { name: string; color: string; svgPath: strin
   }
 }
 
-const source = computed(() => ((route.query.source as string) || '').toLowerCase())
-const platform = computed(() => PLATFORM_MAP[source.value] || null)
+// 第三方登录回调带的参数可以放在 URL 的 hash 里（#token=...&source=gitee）：
+// hash 不随请求发给服务器，token 不会落进 nginx / 应用的访问日志。旧的 query 传法仍然兼容
+const hashParams = computed(() => new URLSearchParams(route.hash.replace(/^#/, '')))
+
+const source = computed(() => (route.query.source as string) || hashParams.value.get('source') || '')
+const platform = computed(() => PLATFORM_MAP[source.value.toLowerCase()] || null)
 
 type Status = 'loading' | 'success' | 'error'
 const status = ref<Status>('loading')
@@ -63,7 +67,13 @@ const statusText = computed(() => {
 })
 
 onMounted(async () => {
-  const token = route.query.token as string | undefined
+  const token = (route.query.token as string | undefined) || hashParams.value.get('token') || undefined
+
+  // token 只留在这里的内存里：立刻从地址栏抹掉（replace 不产生历史记录），
+  // 否则它会留在浏览器历史里，后退一步又会拿旧 token 重新登录一次
+  if (import.meta.client) {
+    window.history.replaceState(window.history.state, '', '/transfer/login')
+  }
 
   // 缺少 token：可能是误访问或回调异常
   if (!token) {

@@ -13,6 +13,9 @@
 </template>
 
 <script setup lang="ts">
+import JSON5 from 'json5'
+import type { EChartsOption } from 'echarts'
+import { toSafeHttpUrl } from '~/utils/url'
 import 'highlight.js/styles/atom-one-dark.css'
 import 'katex/dist/katex.min.css'
 
@@ -118,7 +121,7 @@ const enhanceCodeBlocks = () => {
     // 左侧：三色点
     const dots = document.createElement('span')
     dots.className = 'code-block-dots'
-    dots.innerHTML = '<i></i><i></i><i></i>'
+    for (let i = 0; i < 3; i++) dots.appendChild(document.createElement('i'))
 
     // 语言标签
     const langLabel = document.createElement('span')
@@ -159,7 +162,9 @@ const enhanceCodeBlocks = () => {
 }
 
 /**
- * 将视频占位符替换为真实播放器
+ * 将视频占位符替换为真实播放器。
+ * 占位符的 data-* 属性来自文章正文（作者可控），一律用 DOM API 赋值，不拼 HTML 字符串——
+ * 字符串拼接时属性值里的引号能逃逸出属性、注入事件处理器
  */
 const hydrateVideoEmbeds = () => {
   if (!contentRef.value) return
@@ -168,69 +173,74 @@ const hydrateVideoEmbeds = () => {
   videoEmbeds.forEach((embed) => {
     const el = embed as HTMLElement
     const type = el.dataset.videoType
-    const url = el.dataset.videoUrl
-    const videoId = el.dataset.videoId
-    const title = el.dataset.videoTitle || ''
-    const poster = el.dataset.videoPoster || ''
+    const videoId = el.dataset.videoId || ''
 
     // 避免重复处理
     if (el.querySelector('video, iframe')) return
 
-    let playerHtml = ''
-
-    switch (type) {
-      case 'local':
-        playerHtml = `
-          <video
-            src="${url}"
-            poster="${poster}"
-            controls
-            preload="metadata"
-            playsinline
-            webkit-playsinline
-            style="max-width: 100%; border-radius: 8px;"
-          >
-            您的浏览器不支持视频播放，<a href="${url}" target="_blank">点击下载</a>
-          </video>
-        `
-        break
-
-      case 'bilibili':
-        if (!/^[\w]+$/.test(videoId || '')) return
-        playerHtml = `
-          <iframe
-            src="https://player.bilibili.com/player.html?bvid=${videoId}&high_quality=1&autoplay=0"
-            title="B站视频"
-            scrolling="no"
-            border="0"
-            frameborder="no"
-            framespacing="0"
-            allowfullscreen="true"
-            style="width: 100%; aspect-ratio: 16/9; border-radius: 8px;"
-          ></iframe>
-        `
-        break
-
-      case 'youtube':
-        if (!/^[\w-]+$/.test(videoId || '')) return
-        playerHtml = `
-          <iframe
-            src="https://www.youtube.com/embed/${videoId}"
-            title="YouTube视频"
-            frameborder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen
-            style="width: 100%; aspect-ratio: 16/9; border-radius: 8px;"
-          ></iframe>
-        `
-        break
-
-      default:
-        return
+    const applyPlayerStyle = (node: HTMLElement, aspectRatio: boolean) => {
+      node.style.width = '100%'
+      if (aspectRatio) node.style.aspectRatio = '16 / 9'
+      node.style.borderRadius = '8px'
     }
 
-    el.innerHTML = playerHtml
+    if (type === 'local') {
+      // 本地视频：地址与封面只接受 http(s)
+      const url = toSafeHttpUrl(el.dataset.videoUrl)
+      if (!url) return
+      const poster = toSafeHttpUrl(el.dataset.videoPoster)
+
+      const video = document.createElement('video')
+      video.src = url.href
+      if (poster) video.poster = poster.href
+      video.controls = true
+      video.preload = 'metadata'
+      video.playsInline = true
+      video.setAttribute('webkit-playsinline', '')
+      video.style.maxWidth = '100%'
+      video.style.borderRadius = '8px'
+      video.appendChild(document.createTextNode('您的浏览器不支持视频播放，'))
+
+      const downloadLink = document.createElement('a')
+      downloadLink.href = url.href
+      downloadLink.target = '_blank'
+      downloadLink.rel = 'noopener noreferrer'
+      downloadLink.textContent = '点击下载'
+      video.appendChild(downloadLink)
+
+      el.replaceChildren(video)
+    } else if (type === 'bilibili') {
+      if (!/^[\w]+$/.test(videoId)) return
+      const iframe = document.createElement('iframe')
+      iframe.src = `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(videoId)}&high_quality=1&autoplay=0`
+      iframe.title = 'B站视频'
+      iframe.setAttribute('scrolling', 'no')
+      iframe.setAttribute('frameborder', 'no')
+      iframe.setAttribute('framespacing', '0')
+      iframe.setAttribute('allowfullscreen', 'true')
+      applyPlayerStyle(iframe, true)
+      el.replaceChildren(iframe)
+    } else if (type === 'youtube') {
+      if (!/^[\w-]+$/.test(videoId)) return
+      const iframe = document.createElement('iframe')
+      iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`
+      iframe.title = 'YouTube视频'
+      iframe.setAttribute('frameborder', '0')
+      iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture')
+      iframe.setAttribute('allowfullscreen', '')
+      applyPlayerStyle(iframe, true)
+      el.replaceChildren(iframe)
+    }
   })
+}
+
+/** 图表渲染失败提示：错误信息可能带着图表源码，按纯文本写入 */
+const showChartError = (host: HTMLElement, message: string) => {
+  const tip = document.createElement('p')
+  tip.style.color = 'var(--color-danger)'
+  tip.style.fontSize = '14px'
+  tip.textContent = message
+  host.replaceChildren(tip)
 }
 
 // Mermaid 图表 hydrate（懒加载）
@@ -261,7 +271,7 @@ const hydrateMermaidDiagrams = async () => {
       })
       .catch((err: Error) => {
         if (hydrateVersion !== currentVersion) return
-        htmlEl.innerHTML = `<p style="color:var(--color-danger);font-size: 14px;">图表渲染失败: ${err.message}</p>`
+        showChartError(htmlEl, `图表渲染失败: ${err.message}`)
       })
   })
 }
@@ -281,31 +291,39 @@ const hydrateEchartsDiagrams = async () => {
     const raw = decodeURIComponent(htmlEl.dataset.echartsOption || '')
     if (!raw) return
 
+    // 配置只能是数据（JSON5：允许注释、尾逗号、单引号、无引号键名），不求值——
+    // 代码块来自作者，求值等于让文章执行任意脚本。需要格式化函数的场景用 ECharts 的模板字符串写法
+    let option: unknown
     try {
-      const option = new Function('return (' + raw + ')')()
-      // 创建容器
-      const chartEl = document.createElement('div')
-      chartEl.style.width = '100%'
-      chartEl.style.height = '400px'
-      htmlEl.innerHTML = ''
-      htmlEl.appendChild(chartEl)
-
-      const chart = echarts.init(chartEl, undefined, { renderer: 'canvas' })
-      chart.setOption(option)
-      htmlEl.classList.add('echarts-rendered')
-
-      // 响应窗口变化
-      const resizeObserver = new ResizeObserver(() => chart.resize())
-      resizeObserver.observe(htmlEl)
-
-      // 注册清理函数
-      echartsCleanups.push(() => {
-        resizeObserver.disconnect()
-        chart.dispose()
-      })
+      option = JSON5.parse(raw)
     } catch (err: any) {
-      htmlEl.innerHTML = `<p style="color:var(--color-danger);font-size: 14px;">图表渲染失败: ${err.message}</p>`
+      showChartError(htmlEl, `图表渲染失败: ${err.message}`)
+      return
     }
+    if (!option || typeof option !== 'object' || Array.isArray(option)) {
+      showChartError(htmlEl, '图表渲染失败: 配置必须是一个对象')
+      return
+    }
+
+    // 创建容器
+    const chartEl = document.createElement('div')
+    chartEl.style.width = '100%'
+    chartEl.style.height = '400px'
+    htmlEl.replaceChildren(chartEl)
+
+    const chart = echarts.init(chartEl, undefined, { renderer: 'canvas' })
+    chart.setOption(option as EChartsOption)
+    htmlEl.classList.add('echarts-rendered')
+
+    // 响应窗口变化
+    const resizeObserver = new ResizeObserver(() => chart.resize())
+    resizeObserver.observe(htmlEl)
+
+    // 注册清理函数
+    echartsCleanups.push(() => {
+      resizeObserver.disconnect()
+      chart.dispose()
+    })
   })
 }
 
