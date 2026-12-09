@@ -131,18 +131,20 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { ArrowUpRight } from '@vicons/tabler'
-
-const siteApi = useSiteApi()
-const articleApi = useArticleApi()
+import type { ArticleInfo, SiteInfo, SiteStats, TableDataInfo } from '~/types'
 
 const year = new Date().getFullYear()
+
+// 侧边栏的几份数据都走 Nitro 的服务端接口（/data/*、/changelog-data）：服务端有缓存，SSR 不必每次都打后端。
+// useRequestFetch 在 SSR 时是进程内直调（不绕网络），在浏览器里就是同源的 $fetch
+const requestFetch = useRequestFetch()
 
 // 在组件中获取数据（SSR 阶段失败时返回 null，避免阻塞渲染；客户端 onMounted 兜底刷新）
 const { data: siteStatsData, refresh: refreshSiteStats } = await useAsyncData(
   'home-sidebar-stats',
   async () => {
     try {
-      return await siteApi.getTotalData()
+      return await requestFetch<SiteStats | null>('/data/site-stats')
     } catch (e) {
       return null
     }
@@ -154,7 +156,7 @@ const { data: siteInfoData, refresh: refreshSiteInfo } = await useAsyncData(
   'home-sidebar-info',
   async () => {
     try {
-      return await siteApi.getInfo()
+      return await requestFetch<SiteInfo | null>('/data/site-info')
     } catch (e) {
       return null
     }
@@ -167,7 +169,7 @@ const { data: changelogData, refresh: refreshVersion } = await useAsyncData(
   'home-sidebar-version',
   async () => {
     try {
-      const r = await $fetch<{ current: string }>('/changelog-data')
+      const r = await requestFetch<{ current: string }>('/changelog-data')
       return r.current || null
     } catch (e) {
       return null
@@ -192,7 +194,9 @@ const { data: recommendData, refresh: refreshRecommendData } = await useAsyncDat
   async () => {
     try {
       // 热门榜单：纯权重排序的公共接口，与用户亲密度无关（所有访客同一榜单）
-      return await articleApi.getHotList(recommendPage.value, 10)
+      return await requestFetch<TableDataInfo<ArticleInfo>>('/data/hot-articles', {
+        query: { page: recommendPage.value }
+      })
     } catch (e) {
       return { total: 0, rows: [] }
     }

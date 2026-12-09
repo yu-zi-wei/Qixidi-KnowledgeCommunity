@@ -37,29 +37,23 @@ export const useReadingEssaysApi = () => {
   /**
    * 获取推荐专辑（支持分页和搜索）
    * 接口：POST /white/dictum/recommended/album
-   * 注意：返回的是 TableDataInfo，不是 R 包装，需要用 $fetch
+   * 返回的是 TableDataInfo（不被 R 包装），postPage 原样返回。
+   * 不能用 $fetch + public.apiBase：那个是浏览器侧的 /api 相对地址，SSR 时在服务器上打不到后端
    */
   const getRecommendedAlbums = async (params?: {
     pageNum?: number
     pageSize?: number
     albumName?: string
   }): Promise<{ total: number; rows: ReadingEssaysAlbum[] }> => {
-    const config = useRuntimeConfig()
-    const baseURL = config.public.apiBase || '/api'
-
-    const response = await $fetch<{ total: number; rows: ReadingEssaysAlbum[] }>(
+    const result = await api.postPage<ReadingEssaysAlbum>(
       '/white/dictum/recommended/album',
       {
-        method: 'POST',
-        baseURL,
-        body: {
-          pageNum: params?.pageNum || 1,
-          pageSize: params?.pageSize || 10,
-          ...(params?.albumName && { albumName: params.albumName })
-        }
+        pageNum: params?.pageNum || 1,
+        pageSize: params?.pageSize || 10,
+        ...(params?.albumName && { albumName: params.albumName })
       }
     )
-    return response || { total: 0, rows: [] }
+    return result || { total: 0, rows: [] }
   }
 
   /**

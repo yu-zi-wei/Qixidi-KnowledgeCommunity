@@ -3,7 +3,7 @@
     <!-- 作者信息卡片 -->
     <div v-if="author" class="sidebar-card author-card">
       <NuxtLink :to="`/user-home/article/${author.userId}`" target="_blank" class="sidebar-author-link">
-        <img :src="author.avatar" :alt="author.nickname" class="sidebar-author-avatar" />
+        <img :src="author.avatar" :alt="author.nickname" class="sidebar-author-avatar" loading="lazy" decoding="async" />
         <div class="sidebar-author-info">
           <h4 class="sidebar-author-name">{{ author.nickname }}</h4>
           <p class="sidebar-author-title"><UserRoleBadge :role-id="author.roleId" /><span v-if="author.occupation">{{ author.occupation }}</span><span v-else>博主</span></p>
@@ -61,10 +61,10 @@
 
       <div class="platform-badges">
         <a href="https://gitee.com/yu-zi-wei/qixidi" target="_blank" class="badge-link">
-          <img src="https://gitee.com/yu-zi-wei/qixidi/badge/star.svg?theme=dark" alt="star" class="badge-img" />
+          <img src="https://gitee.com/yu-zi-wei/qixidi/badge/star.svg?theme=dark" alt="star" class="badge-img" loading="lazy" decoding="async" />
         </a>
         <a href="https://gitee.com/yu-zi-wei/qixidi" target="_blank" class="badge-link">
-          <img src="https://gitee.com/yu-zi-wei/qixidi/badge/fork.svg?theme=dark" alt="fork" class="badge-img" />
+          <img src="https://gitee.com/yu-zi-wei/qixidi/badge/fork.svg?theme=dark" alt="fork" class="badge-img" loading="lazy" decoding="async" />
         </a>
       </div>
 
@@ -78,7 +78,7 @@
     <!-- 特殊卡片 - 作者社交信息 -->
     <div v-else-if="specialCard?.type === 'author-social'" class="sidebar-card author-social-card">
       <div class="social-header">
-        <img :src="specialCard.data?.avatar" :alt="specialCard.data?.nickname" class="social-avatar" />
+        <img :src="specialCard.data?.avatar" :alt="specialCard.data?.nickname" class="social-avatar" loading="lazy" decoding="async" />
         <div class="social-info">
           <h4 class="social-name">{{ specialCard.data?.nickname }}</h4>
           <p class="social-motto">{{ specialCard.data?.motto }}</p>

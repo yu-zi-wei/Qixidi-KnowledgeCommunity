@@ -1,4 +1,5 @@
 import type { Ref, ComputedRef } from 'vue'
+import type { NuxtApp } from '#app'
 import type { ArticleInfo } from '~/types'
 
 interface UseInfiniteScrollOptions {
@@ -24,30 +25,62 @@ const preserveCacheKeys = new Set<string>()
 
 /**
  * 无限滚动 Hook
- * - 自动管理文章列表和分页状态
+ * - 首屏第 1 页在 SSR 阶段预取，列表正文直接进 HTML（搜索引擎可见）；水合时沿用 payload，不重复请求
+ * - 自动管理分页状态、触底加载
  * - 自动保存/恢复滚动位置
  * - 数据持久化到 Store
  * - 支持 storeKey 动态变化
- * - 客户端检查保护，避免 SSR 问题
+ *
+ * 首屏之后的刷新（切页签、切分类）仍走 initArticles()：每次都拿最新数据
  */
 export const useInfiniteScroll = (options: UseInfiniteScrollOptions) => {
   const { fetchFn, storeKey, pageSize = 10 } = options
 
   const articlesStore = useArticlesStore()
+  const nuxtApp = useNuxtApp()
 
-  // 加载更多状态
-  const loadingMore = ref(false)
+  // 追加加载中
+  const loadingMoreState = ref(false)
 
   // 计算当前的 storeKey（响应式）
   const currentStoreKey = computed(() => {
     return typeof storeKey === 'string' ? storeKey : storeKey.value
   })
 
+  // ==================== 首屏第 1 页 ====================
+  // key 用进入页面时的 storeKey（固定字符串）：之后切页签改了 storeKey 不会触发这里重新请求，由 initArticles() 负责
+  const initialKey = currentStoreKey.value
+  // 进入页面时是不是「从详情页返回」：是的话 store 里已加载的多页数据要原样保留，首屏不重新请求
+  const restoringCachedList = !import.meta.server && preserveCacheKeys.has(initialKey)
+
+  const { data: firstPage, status: firstPageStatus } = useLazyAsyncData(
+    `infinite-scroll-first:${initialKey}`,
+    () => fetchFn(1),
+    {
+      // 服务端总是预取；浏览器里只有需要全新加载时才取
+      immediate: import.meta.server || !restoringCachedList,
+      // 水合时用 payload 里 SSR 取到的结果；客户端导航进本页时不读旧缓存，拿最新数据
+      getCachedData: (key: string, nuxtApp: NuxtApp) =>
+        nuxtApp.isHydrating ? nuxtApp.payload.data[key] : undefined
+    }
+  )
+
+  watch(firstPage, (page) => {
+    if (!page) return
+    articlesStore.replacePage(initialKey, page.rows || [], page.total || 0)
+    // 同步触发：SSR 时服务端预取的结果一到位就写进 store，赶在渲染之前（默认的 pre 时机在服务端渲染之后才执行）
+  }, { immediate: true, flush: 'sync' })
+
   // 从 Store 获取数据（响应式）
   const articles = computed(() => articlesStore.getArticles(currentStoreKey.value))
   const pageNum = computed(() => articlesStore.getPageNum(currentStoreKey.value))
   const total = computed(() => articlesStore.getTotal(currentStoreKey.value))
   const hasMore = computed(() => articlesStore.hasMore(currentStoreKey.value))
+
+  // 首屏第 1 页还在路上时也算加载中：空态不闪、触底加载不抢跑
+  const loadingMore = computed(
+    () => loadingMoreState.value || firstPageStatus.value === 'pending'
+  )
 
   // 判断是否已加载完所有数据
   const noMore = computed(() => {
@@ -56,12 +89,24 @@ export const useInfiniteScroll = (options: UseInfiniteScrollOptions) => {
   })
 
   /**
+   * 恢复滚动位置（从详情页返回时）
+   */
+  const restoreScrollPosition = (key: string) => {
+    nextTick(() => {
+      const savedPosition = localStorage.getItem(`scroll-${key}`)
+      if (savedPosition) {
+        window.scrollTo({ top: Number(savedPosition), behavior: 'instant' })
+      }
+    })
+  }
+
+  /**
    * 加载更多文章
    */
   const loadMore = async () => {
     if (loadingMore.value || noMore.value) return
 
-    loadingMore.value = true
+    loadingMoreState.value = true
     try {
       const nextPage = pageNum.value + 1
       const result = await fetchFn(nextPage)
@@ -71,43 +116,36 @@ export const useInfiniteScroll = (options: UseInfiniteScrollOptions) => {
     } catch (error) {
       console.error('加载文章失败:', error)
     } finally {
-      loadingMore.value = false
+      loadingMoreState.value = false
     }
   }
 
   /**
-   * 初始化数据
-   * - 从详情页返回：使用缓存 + 恢复滚动位置
-   * - 其他场景（首次访问、Tab 切换）：获取最新数据
+   * 重新加载第 1 页（切页签 / 切分类时调用）
+   * - 从详情页返回：保留 Store 里的缓存，只恢复滚动位置
+   * - 其他场景：获取最新数据
    */
   const initArticles = async () => {
-    if (loadingMore.value) return
+    if (loadingMoreState.value) return
 
     const key = currentStoreKey.value
 
     // 从详情页返回 → 使用缓存，恢复滚动位置
     if (preserveCacheKeys.has(key)) {
       preserveCacheKeys.delete(key)
-      if (import.meta.client) {
-        nextTick(() => {
-          const savedPosition = localStorage.getItem(`scroll-${key}`)
-          if (savedPosition) {
-            window.scrollTo({ top: Number(savedPosition), behavior: 'instant' })
-          }
-        })
-      }
+      restoreScrollPosition(key)
       return
     }
 
     // 其他场景 → 获取最新数据
-    loadingMore.value = true
+    loadingMoreState.value = true
     try {
       const result = await fetchFn(1)
       articlesStore.replacePage(key, result.rows, result.total)
     } catch (error) {
       console.error('加载文章失败:', error)
     } finally {
-      loadingMore.value = false
+      loadingMoreState.value = false
     }
   }
 
@@ -133,8 +171,12 @@ export const useInfiniteScroll = (options: UseInfiniteScrollOptions) => {
 
   onMounted(() => {
     window.addEventListener('scroll', handleScroll, { passive: true })
-    // 初始化数据
-    initArticles()
+
+    // 从详情页返回：首屏在 setup 里已经跳过请求，这里恢复滚动位置
+    if (restoringCachedList) {
+      preserveCacheKeys.delete(initialKey)
+      restoreScrollPosition(initialKey)
+    }
   })
 
   onBeforeUnmount(() => {

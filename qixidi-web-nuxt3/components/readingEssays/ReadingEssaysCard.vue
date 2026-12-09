@@ -1,5 +1,7 @@
 <template>
-  <div ref="cardRef" class="reading-essays-card" :class="{ 'is-visible': isVisible }" :style="{ '--delay': Math.min(delay, 8) }">
+  <!-- 入场动画用 CSS animation（元素插入即播放，不靠 JS）：SSR 直出的首屏首次绘制就有内容；
+       delay 取当批内的序号（每页 20 张），逐张错开 -->
+  <div class="reading-essays-card" :style="{ '--delay': Math.min(delay % 20, 8) }">
     <!-- 随笔内容 -->
     <div class="reading-essays-content" @click="openDetail">
       {{ readingEssay.content }}
@@ -39,7 +41,6 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
 import { MessageCircle } from '@vicons/tabler'
 import type { ReadingEssaysInfo } from '~/types'
 import { formatTime, getFullDateTime } from '~/utils/formatTime'
@@ -50,7 +51,7 @@ interface Props {
   delay?: number
 }
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
   delay: 0
 })
 
@@ -59,31 +60,9 @@ const emit = defineEmits<{
   showDetail: []
 }>()
 
-const cardRef = ref<HTMLElement | null>(null)
-const isVisible = ref(false)
-
 const openDetail = () => {
   emit('showDetail')
 }
-
-// 使用 IntersectionObserver 监听卡片进入视口
-onMounted(() => {
-  if (!cardRef.value) return
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (entries[0].isIntersecting) {
-        isVisible.value = true
-        observer.disconnect()
-      }
-    },
-    { rootMargin: '50px', threshold: 0.1 }
-  )
-
-  observer.observe(cardRef.value)
-
-  onUnmounted(() => observer.disconnect())
-})
 </script>
 
 <style scoped>
@@ -111,14 +90,15 @@ onMounted(() => {
   display: inline-block;
   width: 100%;
   box-sizing: border-box;
-  /* 初始状态：不可见 */
-  opacity: 0;
-  transform: translateY(16px);
+  /* 入场动画：元素一插入就开始播（SSR 直出的内容首次绘制即入场，不依赖水合）；both 让延迟期间停在起始帧 */
+  animation: essay-card-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--delay, 0) * 0.05s) both;
 }
 
-/* 可见状态：触发动画 */
-.reading-essays-card.is-visible {
-  animation: essay-card-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--delay, 0) * 0.05s) forwards;
+/* 系统开了「减少动态效果」就不做入场动画 */
+@media (prefers-reduced-motion: reduce) {
+  .reading-essays-card {
+    animation: none;
+  }
 }
 
 .reading-essays-card:hover {

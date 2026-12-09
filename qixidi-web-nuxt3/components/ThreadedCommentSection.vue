@@ -70,7 +70,7 @@
       <div v-else-if="comments.length > 0" class="tcs-list">
         <!-- 一级评论 -->
         <div v-for="comment in comments" :key="comment.id" class="tcs-item">
-          <img :src="comment.avatar || '/images/default-avatar.svg'" :alt="comment.nickname" class="tcs-avatar" />
+          <img :src="comment.avatar || '/images/default-avatar.svg'" :alt="comment.nickname" class="tcs-avatar" loading="lazy" decoding="async" />
           <div class="tcs-content-wrapper">
             <div class="tcs-meta">
               <span class="tcs-author">{{ comment.nickname }}</span>
@@ -85,7 +85,7 @@
             <div v-if="comment.children && comment.children.length > 0" class="tcs-reply-list">
               <div v-for="reply in comment.children" :key="reply.id" class="tcs-reply-item">
                 <!-- 回复头像（可选，文章评论区开启，随笔/时光小记默认关闭） -->
-                <img v-if="showReplyAvatar" :src="reply.avatar || '/images/default-avatar.svg'" :alt="reply.nickname" class="tcs-reply-avatar" />
+                <img v-if="showReplyAvatar" :src="reply.avatar || '/images/default-avatar.svg'" :alt="reply.nickname" class="tcs-reply-avatar" loading="lazy" decoding="async" />
                 <div class="tcs-reply-content">
                   <!-- 用户名 + 回复对象 -->
                   <div class="tcs-reply-header">

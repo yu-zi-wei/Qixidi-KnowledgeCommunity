@@ -155,13 +155,16 @@ const updateActiveHeading = () => {
   })
 }
 
+// 滚动回调合并到下一帧执行、passive（每次都要遍历所有标题读 offsetTop）
+const onScroll = rafThrottle(updateActiveHeading)
+
 onMounted(() => {
-  window.addEventListener('scroll', updateActiveHeading)
+  window.addEventListener('scroll', onScroll, { passive: true })
   updateActiveHeading()
 })
 
 onUnmounted(() => {
-  window.removeEventListener('scroll', updateActiveHeading)
+  window.removeEventListener('scroll', onScroll)
 })
 </script>
 

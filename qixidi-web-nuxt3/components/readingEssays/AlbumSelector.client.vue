@@ -302,15 +302,15 @@ watch(() => props.show, (newVal) => {
 }
 
 /* 暗色主题 */
-:global(.dark) .album-grid-item {
+.dark .album-grid-item {
   background: rgba(255, 255, 255, 0.04);
 }
 
-:global(.dark) .album-grid-item:hover {
+.dark .album-grid-item:hover {
   background: rgba(90, 127, 168, 0.1);
 }
 
-:global(.dark) .album-grid-item.selected {
+.dark .album-grid-item.selected {
   background: rgba(90, 127, 168, 0.15);
 }
 

@@ -1,7 +1,30 @@
+import type { MessageApiInjection } from 'naive-ui'
 import type { R } from '~/types'
 import { createDiscreteApi } from 'naive-ui'
+import { computed } from 'vue'
+import { getNaiveTheme, getNaiveThemeOverrides, useHtmlDark } from '~/utils/naiveTheme'
 
-const { message: discreteMessage } = createDiscreteApi(['message'])
+type DiscreteMessage = Pick<MessageApiInjection, 'error'>
+
+/**
+ * 接口报错的统一提示。页面可能还没挂载（拿不到 useMessage），所以用 Naive 的 discrete API；
+ * 首次报错时才创建、只在浏览器里创建，并跟随明暗主题（不跟随的话深色模式下弹出来的是浅色）
+ */
+let discreteMessage: DiscreteMessage | null = null
+const getDiscreteMessage = (): DiscreteMessage => {
+  if (discreteMessage) return discreteMessage
+  if (!import.meta.client || !document.body) return { error: () => {} }
+
+  const htmlDark = useHtmlDark()
+  const { message } = createDiscreteApi(['message'], {
+    configProviderProps: computed(() => ({
+      theme: getNaiveTheme(htmlDark.value),
+      themeOverrides: getNaiveThemeOverrides(htmlDark.value)
+    }))
+  })
+  discreteMessage = message
+  return message
+}
 
 /**
  * API 请求封装
@@ -49,9 +72,10 @@ export const useApi = () => {
     } catch (error: any) {
       // 客户端统一弹出后端错误信息
       if (import.meta.client && error.statusMessage) {
-        discreteMessage.error(error.statusMessage)
+        getDiscreteMessage().error(error.statusMessage)
       }
-      if (error.statusCode === 401) {
+      // 登录失效：只在浏览器里清登录态并回首页（SSR 阶段的跳转由页面自己决定）
+      if (import.meta.client && error.statusCode === 401) {
         const authStore = useAuthStore()
         authStore.logout()
         navigateTo('/')

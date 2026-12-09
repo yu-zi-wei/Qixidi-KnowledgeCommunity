@@ -1,4 +1,5 @@
 import { defineEventHandler, setResponseHeader } from 'h3'
+import { fetchBackend } from '../utils/backend'
 
 interface ArticleItem {
   id: number
@@ -10,16 +11,14 @@ interface ArticleItem {
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
-  const apiBase = config.apiBase as string
   const siteName = config.public.siteName as string
-  const siteUrl = getRequestURL(event).origin
+  // 订阅地址里的链接用配置里的站点地址拼（不取请求头里的 Host：经代理转发时可能拿到内网地址）
+  const siteUrl = String(config.public.siteUrl || '').replace(/\/+$/, '') || getRequestURL(event).origin
 
-  // TableDataInfo 格式：{ total, rows, code, msg }
-  const res = await $fetch<{ total: number; rows: ArticleItem[] }>(
-    `${apiBase}/white/article/sort`,
-    {
-      params: { pageNum: 1, pageSize: 20, createTime: 1 }
-    }
+  // 接口只接受 POST（GET 会返回「请求方式不支持」）：最新发布的 20 篇
+  const res = await fetchBackend<{ total: number; rows: ArticleItem[] }>(
+    '/white/article/sort',
+    { method: 'POST', body: { pageNum: 1, pageSize: 20, createTime: 1 } }
   )
 
   const articles = res?.rows || []

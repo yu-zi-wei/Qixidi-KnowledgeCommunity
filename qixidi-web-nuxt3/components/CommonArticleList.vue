@@ -28,7 +28,7 @@
             target="_blank"
             class="cal-author"
           >
-            <img v-if="article.avatar" :src="article.avatar" alt="" class="cal-avatar" />
+            <img v-if="article.avatar" :src="article.avatar" alt="" class="cal-avatar" loading="lazy" decoding="async" />
             <span>{{ article.nickname || article.username }}</span>
           </NuxtLink>
           <span v-if="article.createTime" class="cal-time" :title="getFullDateTime(article.createTime)">
@@ -305,7 +305,7 @@ defineExpose({ restoreScroll, scrollAreaRef })
 }
 
 /* 深色模式压暗封面，避免过曝图在暗底上眩光 */
-:global(:root.dark) .cal-cover-img {
+:root.dark .cal-cover-img {
   filter: brightness(0.85);
 }
 

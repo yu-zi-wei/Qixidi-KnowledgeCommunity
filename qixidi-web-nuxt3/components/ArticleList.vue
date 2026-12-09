@@ -1,12 +1,12 @@
 <template>
   <div class="feed-list">
+    <!-- 入场动画用 CSS animation（元素插入即播放，不靠 JS）：SSR 直出的首屏在首次绘制时就有内容，
+         不需要等水合后才「显形」；delay = 当批内的序号（每页 10 条），逐条错开 -->
     <article
       v-for="(item, index) in articles"
       :key="item.id"
-      :ref="el => setCardRef(el, index)"
       class="feed-row"
-      :class="{ 'is-visible': visibleCards.has(index) }"
-      :style="{ '--delay': Math.min(index, 8) }"
+      :style="{ '--delay': Math.min(index % 10, 8) }"
     >
       <NuxtLink :to="`/articles/${item.id}`" class="feed-main">
         <span class="feed-num">{{ String(index + 1).padStart(2, '0') }}</span>
@@ -24,6 +24,10 @@
             :src="item.avatar"
             :alt="item.nickname"
             class="feed-avatar"
+            width="18"
+            height="18"
+            loading="lazy"
+            decoding="async"
           />
           <span>{{ item.nickname }}</span>
         </NuxtLink>
@@ -56,7 +60,10 @@
           :src="item.articleCover"
           :alt="item.articleTitle"
           class="feed-cover"
+          width="132"
+          height="88"
           loading="lazy"
+          decoding="async"
           @error="onCoverError"
         >
       </NuxtLink>
@@ -73,12 +80,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { Eye, ThumbUp, MessageCircle, Folder } from '@vicons/tabler'
 import type { ArticleInfo } from '~/types'
 import { formatTime, getFullDateTime } from '~/utils/formatTime'
 
-const props = defineProps<{
+defineProps<{
   articles: ArticleInfo[]
   loading: boolean
   noMore: boolean
@@ -95,49 +102,8 @@ const emit = defineEmits<{
 }>()
 
 const loadTrigger = ref<HTMLElement | null>(null)
-const visibleCards = ref<Set<number>>(new Set())
-const cardRefs = new Map<number, HTMLElement>()
-let cardObserver: IntersectionObserver | null = null
 
-// 收集卡片 ref
-const setCardRef = (el: any, index: number) => {
-  if (el) {
-    cardRefs.set(index, el as HTMLElement)
-  } else {
-    cardRefs.delete(index)
-  }
-}
-
-// 设置卡片可见性观察器
-const setupCardObserver = () => {
-  if (cardObserver) {
-    cardObserver.disconnect()
-  }
-
-  cardObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        const index = Number((entry.target as HTMLElement).dataset.index)
-        if (entry.isIntersecting) {
-          visibleCards.value.add(index)
-          // 一旦可见就不再观察
-          cardObserver?.unobserve(entry.target)
-        }
-      })
-    },
-    { rootMargin: '50px', threshold: 0.1 }
-  )
-
-  // 观察所有未可见的卡片
-  cardRefs.forEach((el, index) => {
-    if (!visibleCards.value.has(index)) {
-      el.dataset.index = String(index)
-      cardObserver?.observe(el)
-    }
-  })
-}
-
-// 加载更多观察器
+// 加载更多观察器（触底触发；卡片入场动画不依赖 JS，见样式里的 .feed-row）
 onMounted(() => {
   if (!loadTrigger.value) return
 
@@ -152,18 +118,9 @@ onMounted(() => {
 
   loadObserver.observe(loadTrigger.value)
 
-  // 初始化卡片观察
-  setTimeout(setupCardObserver, 0)
-
   onUnmounted(() => {
     loadObserver.disconnect()
-    cardObserver?.disconnect()
   })
-})
-
-// 监听文章列表变化，重新设置观察器
-watch(() => props.articles.length, () => {
-  setTimeout(setupCardObserver, 0)
 })
 </script>
 
@@ -197,19 +154,21 @@ watch(() => props.articles.length, () => {
   /* 分隔线用 --color-border（border-light 与页面背景色差过小不可见） */
   border-bottom: 1px solid var(--color-border);
   transition: background-color var(--transition-base);
-  /* 初始状态：不可见 */
-  opacity: 0;
-  transform: translateY(12px);
+  /* 入场动画：元素一插入就开始播（SSR 直出的内容首次绘制即入场，不依赖水合）；
+     both 让延迟期间停在起始帧，逐条错开 */
+  animation: feed-fade-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--delay, 0) * 0.04s) both;
+}
+
+/* 系统开了「减少动态效果」就不做入场动画 */
+@media (prefers-reduced-motion: reduce) {
+  .feed-row {
+    animation: none;
+  }
 }
 
 /* 尾行（feed-load 是 div，article 用 of-type 匹配） */
 .feed-row:last-of-type {
   border-bottom: none;
-}
-
-/* 可见状态：触发动画 */
-.feed-row.is-visible {
-  animation: feed-fade-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--delay, 0) * 0.04s) forwards;
 }
 
 /* hover 沾墨：4% 墨色浸染（浅色压暗/深色提亮，双主题同式；surface-warm 与页底同色不可见） */

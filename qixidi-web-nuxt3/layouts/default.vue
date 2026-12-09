@@ -27,10 +27,13 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import type { LabelGrouping, Navigation, TableDataInfo } from '~/types'
 
 const labelStore = useLabelStore()
-const labelApi = useLabelApi()
-const navigationApi = useNavigationApi()
+
+// 导航 / 标签分组走 Nitro 的 /data/* 聚合接口：服务端有 5 分钟缓存，不必每次渲染都打后端。
+// useRequestFetch 在 SSR 时是进程内直调（不绕网络），在浏览器里就是同源的 $fetch
+const requestFetch = useRequestFetch()
 
 // 完整 SSR 模式：useAsyncData 在 SSR 阶段调用接口，try/catch 防止抛错
 // ⚠️ 失败必须返回 null 而非 []，且不能配 default 选项：
@@ -41,7 +44,7 @@ const { data: navigationData, refresh: refreshNavigation } = await useAsyncData(
   'layout-navigation',
   async () => {
     try {
-      const { rows } = await navigationApi.getList(1, 0)
+      const { rows } = await requestFetch<TableDataInfo<Navigation>>('/data/navigation')
       return rows || null
     } catch (e: any) {
       console.error('[layout-default] navigation SSR error:', e?.message || e)
@@ -55,7 +58,7 @@ const { data: labelData, refresh: refreshLabels } = await useAsyncData(
   'layout-labels',
   async () => {
     try {
-      const result = await labelApi.getGroupingList(1, 9)
+      const result = await requestFetch<TableDataInfo<LabelGrouping>>('/data/label-groupings')
       return result.rows || null
     } catch (e: any) {
       console.error('[layout-default] labels SSR error:', e?.message || e)
