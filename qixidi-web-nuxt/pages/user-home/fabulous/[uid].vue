@@ -52,7 +52,7 @@
           </NuxtLink>
         </div>
 
-        <!-- 随笔列表（行式：内容 + 出处，展示时间=点赞时间） -->
+        <!-- 随笔列表（行式：内容；作者和作品贴内容右下；昵称和点赞时间另起一行） -->
         <div v-else-if="activeTab === 'dictum'" class="fabulous-dictum-list">
           <NuxtLink
             v-for="essay in currentRows"
@@ -61,9 +61,9 @@
             class="fabulous-dictum-row"
           >
             <p class="fabulous-dictum-content">{{ essay.content }}</p>
+            <div v-if="essay.author" class="fabulous-dictum-source">—— {{ essay.author }}<template v-if="essay.worksName">《{{ essay.worksName }}》</template></div>
             <div class="fabulous-dictum-meta">
               <span v-if="essay.nickname" class="fabulous-dictum-author">{{ essay.nickname }}</span>
-              <span v-if="essay.author" class="fabulous-dictum-source">—— {{ essay.author }}<template v-if="essay.worksName">《{{ essay.worksName }}》</template></span>
               <span class="fabulous-dictum-time">赞于 {{ formatTime(essay.createTime) }}</span>
             </div>
           </NuxtLink>
@@ -325,7 +325,7 @@ onMounted(() => {
   color: var(--color-ink-faint);
 }
 
-/* ===== 随笔列表（行式，内容 + 出处） ===== */
+/* ===== 随笔列表（行式：内容、作者和作品、昵称与点赞时间） ===== */
 .fabulous-dictum-list {
   display: flex;
   flex-direction: column;
@@ -378,9 +378,13 @@ onMounted(() => {
   font-weight: 500;
 }
 
+/* 作者和作品：紧跟内容、靠右（与随笔列表、随笔详情同一位置） */
 .fabulous-dictum-source {
-  color: var(--color-ink-muted);
+  margin-top: var(--space-1);
+  font-size: var(--text-2xs);
   font-style: italic;
+  color: var(--color-ink-muted);
+  text-align: right;
 }
 
 .fabulous-dictum-time {

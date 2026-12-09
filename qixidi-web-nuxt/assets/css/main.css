@@ -105,6 +105,8 @@
   --leading-tight: 1.4;
   --leading-normal: 1.6;
   --leading-relaxed: 1.75;
+  /* 长文正文行高（Markdown 渲染的内容区），配 --text-reading */
+  --leading-reading: 1.8;
 
   /* === 间距系统 === */
   --space-1: 4px;
@@ -671,7 +673,7 @@ a:hover {
    ============================================ */
 
 .markdown-body {
-  line-height: var(--leading-relaxed);
+  line-height: var(--leading-reading);
   word-wrap: break-word;
 }
 

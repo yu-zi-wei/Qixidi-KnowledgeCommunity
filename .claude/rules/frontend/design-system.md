@@ -83,6 +83,7 @@
 --leading-tight: 1.4
 --leading-normal: 1.6
 --leading-relaxed: 1.75
+--leading-reading: 1.8   /* 长文正文（Markdown 渲染的内容区） */
 ```
 
 ### 间距系统
