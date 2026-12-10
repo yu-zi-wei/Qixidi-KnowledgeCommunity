@@ -8,7 +8,7 @@
     "build": "nuxt cleanup && nuxt build",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "pack": "powershell -c \"Compress-Archive -Path .output -DestinationPath ../deployment.zip -Force\"",
+    "pack": "powershell -NoProfile -NonInteractive -c \"Compress-Archive -Path .output -DestinationPath ../deployment.zip -Force\"",
     "pack:dir": "rm -rf ../deployment.output && cp -r .output ../deployment/"
   },
   "dependencies": {
