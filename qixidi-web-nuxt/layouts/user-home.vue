@@ -187,8 +187,13 @@ const authStore = useAuthStore()
 const specialDetailApi = useSpecialDetailApi()
 const navigationApi = useNavigationApi()
 
-const uid = computed(() => route.params.uid as string)
-const currentPath = computed(() => route.path)
+// 布局自己认的 uid 和当前路径：只在「还在个人主页里」时跟着路由走。
+// 离开个人主页去首页时，首页没有异步 setup，它一就绪 useRoute() 就切到了新地址（uid 变空），
+// 而首页布局的导航栏、侧栏还在等接口，这个旧布局会继续留在屏幕上直到它们加载完。
+// 期间如果照着新路由重取用户信息，会查到一个不存在的用户，头部卡片先消失、列表上跳，然后才跳走。
+// 所以路由上的 uid 变空时保持原值不动，等新布局就绪后整体卸载
+const uid = ref(route.params.uid as string)
+const currentPath = ref(route.path)
 
 const isOwner = computed(() => authStore.user?.uuid && authStore.user.uuid === uid.value)
 
@@ -197,8 +202,17 @@ const { data: userInfo, refresh: refreshUserInfo } = await useAsyncData(
   `user-home-info-${uid.value}`,
   () => specialDetailApi.getUserInfo(uid.value),
   // deep：关注后要直接改它里面的 isFollow；Nuxt 4 起 data 默认是 shallowRef，深层写入不触发更新
-  { watch: [uid], deep: true }
+  { deep: true }
 )
+
+// 路由变化且还在个人主页里：同步当前路径（菜单高亮、页面标题）；换了用户再重取用户信息
+watch([() => route.params.uid, () => route.path], ([nextUid, nextPath]) => {
+  if (!nextUid) return
+  const uidChanged = nextUid !== uid.value
+  currentPath.value = nextPath
+  uid.value = nextUid as string
+  if (uidChanged) refreshUserInfo()
+})
 
 // 登录后刷新用户信息（isFollow 字段依赖登录态）
 watch(() => authStore.isLoggedIn, (val) => {
